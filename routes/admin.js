@@ -38,9 +38,35 @@ router.get("/admin", async (req, res) => {
        (SELECT string_agg(u.email, ', ') FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.business_id=b.id AND m.role='owner') AS owners
      FROM businesses b ORDER BY b.created_at DESC`
   );
-  const users = await db.query("SELECT * FROM users ORDER BY created_at DESC LIMIT 200");
+  const users = await db.query(
+    `SELECT u.*,
+       (SELECT string_agg(b.name || ' (' || m.role || ')', ', ')
+          FROM memberships m JOIN businesses b ON b.id=m.business_id WHERE m.user_id=u.id) AS biz_roles
+     FROM users u ORDER BY u.created_at DESC LIMIT 200`
+  );
   const emailSettings = await email.getSettings();
   res.render("admin", { title: "Admin", totals, businesses, users, currencies: CURRENCIES, emailSettings });
+});
+
+router.post("/admin/assign-role", async (req, res) => {
+  const addr = normEmail(req.body.email);
+  const bizId = int(req.body.business_id);
+  const role = ["owner", "manager", "staff"].includes(req.body.role) ? req.body.role : "staff";
+  const biz = await db.one("SELECT * FROM businesses WHERE id=$1", [bizId]);
+  if (!isEmail(addr) || !biz) return res.redirect("/admin?err=Something+went+wrong.");
+  const targetUser = await loyalty.findOrCreateUser(addr);
+  await db.query(
+    "INSERT INTO memberships (business_id, user_id, role) VALUES ($1,$2,$3) ON CONFLICT (business_id, user_id) DO UPDATE SET role=EXCLUDED.role",
+    [biz.id, targetUser.id, role]
+  );
+  email.send({
+    to: addr,
+    subject: `You were granted ${role} access to ${biz.name} on Perkline`,
+    body: `You now have ${role} access to ${biz.name} on Perkline. Sign in with your email to open the business control panel.`,
+    button: "Sign in",
+    url: `${process.env.APP_URL}/login?email=${encodeURIComponent(addr)}`,
+  });
+  res.redirect("/admin?ok=Saved.");
 });
 
 router.post("/admin/email", async (req, res) => {

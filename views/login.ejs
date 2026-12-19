@@ -7,9 +7,9 @@
         <h1><%= t('Check your email') %></h1>
         <div class="alert-info"><span><%= t('Email sending is not set up yet. Use this link to sign in:') %><br><a href="<%= devLink %>" id="dev-link"><%= devLink %></a></span></div>
       <% } else if (mailError) { %>
-        <div class="success-icon" style="background:#fff1d6;color:#976018"><i data-lucide="alert-triangle"></i></div>
-        <h1><%= t('Email delivery needs HTTPS setup') %></h1>
-        <p class="lead-text"><%= t("Render's Free Plan blocks SMTP ports (465/587). Open your Render Dashboard → Logs tab to click your [SIGN-IN LINK], then enable the free HTTPS Gmail Bridge in /admin.") %></p>
+        <div class="success-icon" style="background:#fff1d6;color:#976018"><i data-lucide="mail-warning"></i></div>
+        <h1><%= t('Sign-in email temporarily unavailable') %></h1>
+        <p class="lead-text"><%= t('Automatic email sending is almost ready. Ask the site admin to finish connecting the email sender.') %></p>
         <a class="button outline full" href="/login"><%= t('Back') %></a>
       <% } else { %>
         <div class="success-icon"><i data-lucide="mail-check"></i></div>

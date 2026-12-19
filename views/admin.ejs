@@ -111,6 +111,23 @@
     </div>
   </section>
 
+  <% if (businesses.length) { %>
+  <section class="panel panel-pad mb-section">
+    <div class="panel-heading">
+      <h2><%= t('Promote user to Business Owner or Staff') %></h2>
+      <p><%= t('Everyone starts as a normal customer. Only you can grant Business Owner, Manager, or Staff access.') %></p>
+    </div>
+    <form method="post" action="/admin/assign-role" class="row g-2 align-items-end">
+      <div class="col-md-4"><label class="form-label"><%= t('Email') %></label><input class="form-control" type="email" name="email" required placeholder="friend@example.com"></div>
+      <div class="col-md-4"><label class="form-label"><%= t('Business') %></label>
+        <select class="form-select" name="business_id"><% businesses.forEach(function (b) { %><option value="<%= b.id %>"><%= b.name %></option><% }) %></select></div>
+      <div class="col-md-2"><label class="form-label"><%= t('Role') %></label>
+        <select class="form-select" name="role"><option value="owner"><%= t('Business owner') %></option><option value="manager"><%= t('Manager') %></option><option value="staff"><%= t('Staff') %></option></select></div>
+      <div class="col-md-2"><button class="button primary full"><i data-lucide="user-check"></i> <%= t('Save') %></button></div>
+    </form>
+  </section>
+  <% } %>
+
   <section class="panel activity-panel">
     <div class="panel-heading"><h2><%= t('Users') %></h2></div>
     <div class="table-wrap"><table>
@@ -119,7 +136,11 @@
         <% users.forEach(function (u) { %>
           <tr>
             <td><%= u.email %></td><td><%= u.name || '—' %></td><td><%= fmtDate(u.created_at) %></td>
-            <td><% if (u.is_admin) { %><span class="badge-soft violet"><%= t('Platform admin') %></span><% } %></td>
+            <td>
+              <% if (u.is_admin) { %><span class="badge-soft violet"><%= t('Platform admin') %></span> <% } %>
+              <% if (u.biz_roles) { %><span class="badge-soft green"><%= u.biz_roles %></span><% } %>
+              <% if (!u.is_admin && !u.biz_roles) { %><span class="badge-soft"><%= t('Customer') %></span><% } %>
+            </td>
             <td><% if (u.id !== user.id) { %><form method="post" action="/admin/users/<%= u.id %>/admin"><button class="button outline small"><%= t(u.is_admin ? 'Remove admin' : 'Make admin') %></button></form><% } %></td>
           </tr>
         <% }) %>
