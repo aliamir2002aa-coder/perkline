@@ -1,0 +1,53 @@
+<%- include('../partials/ws-start') %>
+<% const base = '/b/' + business.slug; const b = business; const canEdit = can('manager'); %>
+<section class="heading">
+  <div><h1><%= t('Store listing') %></h1><p><%= t('Public store profile and directory visibility.') %></p></div>
+  <% if (b.is_listed) { %>
+    <a class="button outline" href="/s/<%= b.slug %>" target="_blank" rel="noopener"><i data-lucide="external-link"></i> <%= t('View public page') %></a>
+  <% } %>
+</section>
+
+<form method="post" action="<%= base %>/location" class="stack">
+  <section class="panel panel-pad stack">
+    <div class="form-check form-switch">
+      <input class="form-check-input" type="checkbox" role="switch" id="is_listed" name="is_listed" <%= b.is_listed ? 'checked' : '' %> <%= canEdit ? '' : 'disabled' %>>
+      <label class="form-check-label" for="is_listed"><strong><%= t('Show this business on the public Explore Stores page') %></strong></label>
+    </div>
+
+    <div>
+      <label class="form-label"><%= t('Description') %></label>
+      <textarea class="form-control" name="description" rows="3" <%= canEdit ? '' : 'disabled' %> placeholder="Specialty coffee, fresh pastries, and rewards on every visit."><%= b.description || '' %></textarea>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label class="form-label"><%= t('Address') %></label>
+        <input class="form-control" name="address" value="<%= b.address || '' %>" <%= canEdit ? '' : 'disabled' %> placeholder="123 Main Street, Istanbul">
+      </div>
+      <div>
+        <label class="form-label"><%= t('Opening hours') %></label>
+        <input class="form-control" name="hours" value="<%= b.hours || '' %>" <%= canEdit ? '' : 'disabled' %> placeholder="Mon–Sat 09:00–21:00">
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div>
+        <label class="form-label"><%= t('Phone') %></label>
+        <input class="form-control" name="phone" value="<%= b.phone || '' %>" <%= canEdit ? '' : 'disabled' %> placeholder="+90 555 000 0000">
+      </div>
+      <div>
+        <label class="form-label"><%= t('Google Maps link') %></label>
+        <input class="form-control" name="map_url" value="<%= b.map_url || '' %>" <%= canEdit ? '' : 'disabled' %> placeholder="https://maps.google.com/...">
+      </div>
+      <div>
+        <label class="form-label"><%= t('Website or Instagram link') %></label>
+        <input class="form-control" name="website" value="<%= b.website || '' %>" <%= canEdit ? '' : 'disabled' %> placeholder="https://instagram.com/...">
+      </div>
+    </div>
+
+    <% if (canEdit) { %>
+      <div><button class="button primary"><i data-lucide="save"></i> <%= t('Save changes') %></button></div>
+    <% } %>
+  </section>
+</form>
+<%- include('../partials/ws-end') %>

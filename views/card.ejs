@@ -1,0 +1,21 @@
+<%- include('partials/public-start') %>
+<div class="center-wrap">
+  <section class="panel center-card text-center" style="padding:0;overflow:hidden">
+    <div class="wallet-balance" style="text-align:left">
+      <span class="brand-icon"><i data-lucide="sparkles"></i></span>
+      <h2>Perkline<span style="color:#b89fff">.</span></h2>
+      <p><%= user.name || user.email %></p>
+    </div>
+    <div style="padding:24px">
+      <img src="<%= profileQr %>" alt="QR" style="width:100%;max-width:300px;border-radius:12px">
+      <p class="mt-2" style="font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--violet-dark);letter-spacing:.1em"><%= user.public_code %></p>
+      <p class="muted tiny"><%= t('Show this QR at the counter') %></p>
+      <div class="stack mt-3">
+        <% if (googleWalletUrl) { %><a class="button primary full" href="<%= googleWalletUrl %>" target="_blank" rel="noopener"><i data-lucide="wallet"></i> <%= t('Add to Google Wallet') %></a><% } %>
+        <a class="button outline full" href="#" data-install><i data-lucide="smartphone"></i> <%= t('Add to home screen') %></a>
+        <a class="button outline full" href="/wallet"><%= t('My rewards') %></a>
+      </div>
+    </div>
+  </section>
+</div>
+<%- include('partials/public-end') %>

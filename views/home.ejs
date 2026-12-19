@@ -1,0 +1,19 @@
+<%- include('partials/public-start') %>
+<section class="home-hero">
+  <div>
+    <h1><%= t('Loyalty that brings people back.') %></h1>
+    <p><%= t('Reward purchases, give customers a QR card, and turn points into discounts at checkout.') %></p>
+    <div class="actions">
+      <a class="button primary" href="<%= user ? '/account' : '/login' %>"><%= t('Open Perkline') %></a>
+      <a class="button outline" href="/stores"><i data-lucide="compass"></i> <%= t('Explore stores') %></a>
+    </div>
+  </div>
+  <div class="home-art" aria-hidden="true">
+    <div class="home-card">
+      <span class="brand-icon"><i data-lucide="sparkles"></i></span>
+      <span>Perkline.</span>
+      <i data-lucide="qr-code"></i>
+    </div>
+  </div>
+</section>
+<%- include('partials/public-end') %>

@@ -1,0 +1,25 @@
+<%- include('../partials/ws-start') %>
+<% const base = '/b/' + business.slug; %>
+<section class="heading">
+  <div><h1><%= t('Recent sales') %></h1></div>
+  <a class="button primary" href="<%= base %>/sales/new"><i data-lucide="plus"></i> <%= t('New sale') %></a>
+</section>
+<section class="panel activity-panel">
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th><%= t('Date') %></th><th><%= t('Amount') %></th><th><%= t('Points') %></th><th><%= t('Customer') %></th><th><%= t('Status') %></th></tr></thead>
+    <tbody>
+      <% sales.forEach(function (s) { %>
+        <tr>
+          <td><a href="<%= base %>/sales/<%= s.id %>"><%= s.id %></a></td>
+          <td><%= fmtDateTime(s.created_at) %></td>
+          <td><%= money(s.amount) %></td>
+          <td><%= s.points %></td>
+          <td><%= s.customer || '—' %></td>
+          <td><span class="badge-soft <%= s.status === 'claimed' ? 'green' : s.status === 'open' ? 'violet' : 'red' %>"><%= t(s.status) %></span></td>
+        </tr>
+      <% }) %>
+      <% if (!sales.length) { %><tr><td colspan="6" class="muted">—</td></tr><% } %>
+    </tbody>
+  </table></div>
+</section>
+<%- include('../partials/ws-end') %>

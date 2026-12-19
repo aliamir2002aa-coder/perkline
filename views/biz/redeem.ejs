@@ -1,0 +1,173 @@
+<%- include('../partials/ws-start') %>
+<% const base = '/b/' + business.slug;
+   const couponLabel = (c) => c.kind === 'item' ? t('Free item') : t('{value} off', { value: c.kind === 'percent' ? (Number(c.value) + '%') : money(c.value) }); %>
+<section class="heading">
+  <div><h1><%= t('Redeem rewards') %></h1><p><%= t("Scan the customer's wallet QR with your phone camera, or enter their email or card code.") %></p></div>
+</section>
+
+<section class="panel panel-pad mb-section">
+  <form method="get" action="<%= base %>/redeem" class="d-flex gap-2 flex-wrap">
+    <input class="form-control" style="flex:1;min-width:200px" id="redeem-query" name="q" value="<%= q %>" placeholder="<%= t('Email or card code') %>" autofocus required>
+    <button type="button" class="button outline"
+      data-scan-into="#redeem-query"
+      data-scan-submit="true"
+      data-title="<%= t('Scan customer QR') %>"
+      data-photo-label="<%= t('Scan from photo') %>"
+      data-cancel-label="<%= t('Cancel') %>"
+      data-starting-label="<%= t("Point the camera at the customer's Perkline QR card…") %>"
+      data-noqr-label="<%= t('No QR code found. Try again.') %>"
+      data-nocam-label="<%= t("Camera unavailable here — use 'Scan from photo'.") %>"><i data-lucide="scan-line"></i> <%= t('Scan QR') %></button>
+    <button class="button primary"><i data-lucide="search"></i> <%= t('Find') %></button>
+  </form>
+  <% if (notFound) { %><div class="alert-err mt-3 mb-0"><%= t('Customer not found.') %></div><% } %>
+</section>
+
+<% if (customer) { %>
+<section class="panel panel-pad mb-section checkout-box">
+  <div class="row g-3 align-items-center">
+    <div class="col-md-5">
+      <label class="form-label mb-1" for="bill-total"><%= t('Bill total ({currency})', { currency: business.currency }) %></label>
+      <input class="form-control" type="number" step="0.01" min="0" id="bill-total" placeholder="0.00">
+      <p class="form-text mb-0"><%= t('Optional: enter bill amount to calculate final payment') %></p>
+    </div>
+    <div class="col-md-7">
+      <label class="check mb-2"><input type="checkbox" id="award-remaining-toggle" checked> <%= t('Also award points & rewards on the remaining paid amount') %></label>
+      <div class="checkout-summary" id="checkout-summary" hidden>
+        <div class="checkout-row"><span><%= t('Bill amount') %></span><strong id="sum-bill">—</strong></div>
+        <div class="checkout-row"><span><%= t('Discount') %></span><strong id="sum-disc" style="color:#317760">—</strong></div>
+        <div class="checkout-row checkout-total"><span><%= t('Final amount to pay') %></span><strong id="sum-final">—</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="overview-grid">
+  <section class="stack" style="align-content:start">
+    <section class="panel" style="overflow:hidden">
+      <div class="wallet-balance">
+        <h2><%= customer.name || customer.email %></h2>
+        <p><%= customer.email %> · <%= customer.public_code %></p>
+        <strong><%= summary.points %><small> <%= t('points') %></small></strong>
+        <p><%= t('Worth {money}', { money: money(summary.value) }) %> · <%= t('1 point = {money}', { money: money(business.point_value) }) %></p>
+      </div>
+      <div class="panel-pad">
+        <h3 class="mb-2"><%= t('Use points') %></h3>
+        <p class="muted tiny"><%= t('Minimum to redeem: {min} points', { min: business.min_redeem_points }) %></p>
+        <form method="post" action="<%= base %>/redeem/points" class="stack redeem-form">
+          <input type="hidden" name="q" value="<%= q %>">
+          <input type="hidden" name="bill_amount" class="js-bill-field" value="">
+          <input type="hidden" name="award_remaining" class="js-award-field" value="on">
+          <div class="d-flex gap-2 align-items-center">
+            <input class="form-control" type="number" name="points" id="redeem-points" min="<%= business.min_redeem_points %>" max="<%= summary.points %>" data-max="<%= summary.points %>" value="<%= summary.canRedeem ? summary.points : '' %>" required <%= summary.canRedeem ? '' : 'disabled' %>>
+            <span class="muted" style="white-space:nowrap">= <strong id="redeem-money"><%= money(summary.canRedeem ? summary.value : 0) %></strong></span>
+          </div>
+          <button class="button primary" <%= summary.canRedeem ? '' : 'disabled' %>><i data-lucide="badge-percent"></i> <%= t('Apply discount') %></button>
+        </form>
+      </div>
+    </section>
+  </section>
+
+  <section class="stack" style="align-content:start">
+    <section class="panel panel-pad">
+      <div class="panel-heading"><h2><%= t('Coupons') %></h2></div>
+      <% if (!summary.coupons.length) { %><p class="muted"><%= t('No coupons available.') %></p><% } %>
+      <% summary.coupons.forEach(function (c) { %>
+        <div class="coupon">
+          <i data-lucide="ticket-percent"></i>
+          <div><strong><%= c.title %></strong><small><%= couponLabel(c) %><% if (c.valid_until) { %> · <%= t('Valid until {date}', { date: fmtDate(c.valid_until) }) %><% } %></small></div>
+          <form method="post" action="<%= base %>/redeem/coupon/<%= c.id %>" class="ms-auto redeem-form" data-coupon-kind="<%= c.kind %>" data-coupon-value="<%= Number(c.value) %>">
+            <input type="hidden" name="q" value="<%= q %>">
+            <input type="hidden" name="bill_amount" class="js-bill-field" value="">
+            <input type="hidden" name="award_remaining" class="js-award-field" value="on">
+            <button class="button outline small"><%= t('Use coupon') %></button>
+          </form>
+        </div>
+      <% }) %>
+    </section>
+    <% if (summary.rewards.length) { %>
+      <section class="panel panel-pad">
+        <div class="panel-heading"><h2><%= t('Stamp cards') %></h2></div>
+        <% summary.rewards.forEach(function (r) { const cfg = r.config || {}; %>
+          <div class="reward-entry">
+            <h3><%= r.name %></h3>
+            <% if (r.type === 'stamp') { %>
+              <progress value="<%= Number(r.progress) %>" max="<%= cfg.stamps_required %>"></progress>
+              <p><%= t('{n} of {total} stamps', { n: Number(r.progress), total: cfg.stamps_required }) %></p>
+            <% } else { %>
+              <progress value="<%= Number(r.progress) %>" max="<%= cfg.threshold %>"></progress>
+              <p><%= t('{spent} of {total} spent', { spent: money(r.progress), total: money(cfg.threshold) }) %></p>
+            <% } %>
+          </div>
+        <% }) %>
+      </section>
+    <% } %>
+    <% if (fixed.length) { %>
+      <section class="panel panel-pad">
+        <div class="panel-heading"><h2><%= t('Give a coupon') %></h2></div>
+        <form method="post" action="<%= base %>/redeem/give-coupon" class="d-flex gap-2">
+          <input type="hidden" name="q" value="<%= q %>">
+          <select class="form-select" name="reward_id"><% fixed.forEach(function (f) { %><option value="<%= f.id %>"><%= f.name %></option><% }) %></select>
+          <button class="button outline"><%= t('Add') %></button>
+        </form>
+      </section>
+    <% } %>
+  </section>
+</div>
+<script>
+  (function () {
+    var ptsInput = document.getElementById('redeem-points'), ptsOut = document.getElementById('redeem-money');
+    var billInput = document.getElementById('bill-total'), awardChk = document.getElementById('award-remaining-toggle');
+    var sumBox = document.getElementById('checkout-summary'), sumBill = document.getElementById('sum-bill'), sumDisc = document.getElementById('sum-disc'), sumFinal = document.getElementById('sum-final');
+    var pv = <%= Number(business.point_value) %>;
+    var maxPts = ptsInput ? (parseInt(ptsInput.dataset.max, 10) || 0) : 0;
+    var fmt = new Intl.NumberFormat('<%= lang === "tr" ? "tr-TR" : "en-US" %>', { style: 'currency', currency: '<%= business.currency %>' });
+
+    function syncFields(capPointsToBill) {
+      var bill = parseFloat(billInput.value) || 0;
+      document.querySelectorAll('.js-bill-field').forEach(function (f) { f.value = bill > 0 ? bill : ''; });
+      document.querySelectorAll('.js-award-field').forEach(function (f) { f.value = awardChk.checked ? 'on' : ''; });
+      if (ptsInput && !ptsInput.disabled) {
+        if (capPointsToBill && bill > 0 && pv > 0) {
+          var maxByBill = Math.min(maxPts, Math.floor(bill / pv));
+          if ((parseInt(ptsInput.value, 10) || 0) > maxByBill) ptsInput.value = maxByBill;
+        }
+        var pts = parseInt(ptsInput.value, 10) || 0;
+        var disc = pts * pv;
+        ptsOut.textContent = fmt.format(disc);
+        if (bill > 0) {
+          var effDisc = Math.min(bill, disc);
+          sumBox.hidden = false;
+          sumBill.textContent = fmt.format(bill);
+          sumDisc.textContent = '−' + fmt.format(effDisc);
+          sumFinal.textContent = fmt.format(Math.max(0, bill - effDisc));
+        } else {
+          sumBox.hidden = true;
+        }
+      } else if (bill > 0) {
+        sumBox.hidden = false;
+        sumBill.textContent = fmt.format(bill);
+        sumDisc.textContent = fmt.format(0);
+        sumFinal.textContent = fmt.format(bill);
+      } else {
+        sumBox.hidden = true;
+      }
+    }
+    if (ptsInput) ptsInput.addEventListener('input', function () { syncFields(false); });
+    billInput.addEventListener('input', function () { syncFields(true); });
+    awardChk.addEventListener('change', function () { syncFields(false); });
+
+    document.querySelectorAll('form[data-coupon-kind]').forEach(function (f) {
+      f.addEventListener('mouseenter', function () {
+        var bill = parseFloat(billInput.value) || 0;
+        if (bill <= 0) return;
+        var kind = f.dataset.couponKind, val = parseFloat(f.dataset.couponValue) || 0;
+        var disc = kind === 'percent' ? (bill * val / 100) : kind === 'amount' ? Math.min(bill, val) : 0;
+        sumDisc.textContent = '−' + fmt.format(disc);
+        sumFinal.textContent = fmt.format(Math.max(0, bill - disc));
+      });
+      f.addEventListener('mouseleave', function () { syncFields(false); });
+    });
+  })();
+</script>
+<% } %>
+<%- include('../partials/ws-end') %>

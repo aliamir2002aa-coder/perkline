@@ -1,0 +1,24 @@
+{
+  "name": "perkline",
+  "version": "1.0.0",
+  "description": "Perkline - loyalty points, QR rewards, coupons and marketing for local businesses",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "cookie-parser": "^1.4.7",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^6.10.0",
+    "pg": "^8.13.1",
+    "qrcode": "^1.5.4"
+  }
+}

@@ -1,0 +1,36 @@
+<%- include('../partials/ws-start') %>
+<% const base = '/b/' + business.slug; %>
+<section class="heading">
+  <div><h1><%= t('Team') %></h1><p><%= t('People who can use this business panel.') %></p></div>
+</section>
+<section class="panel panel-pad mb-section">
+  <div class="panel-heading"><h2><%= t('Add team member') %></h2><p><%= t('Owners manage everything. Managers manage everything except the team. Staff can only create sales and redeem rewards.') %></p></div>
+  <form method="post" action="<%= base %>/team" class="row g-2 align-items-end">
+    <div class="col-md-6"><label class="form-label"><%= t('Email') %></label><input class="form-control" type="email" name="email" required></div>
+    <div class="col-md-3"><label class="form-label"><%= t('Role') %></label><select class="form-select" name="role"><option value="staff"><%= t('Staff') %></option><option value="manager"><%= t('Manager') %></option><option value="owner"><%= t('Business owner') %></option></select></div>
+    <div class="col-md-3"><button class="button primary full"><i data-lucide="user-plus"></i> <%= t('Add') %></button></div>
+  </form>
+</section>
+<section class="panel activity-panel">
+  <div class="table-wrap"><table>
+    <thead><tr><th><%= t('Email') %></th><th><%= t('Role') %></th><th></th></tr></thead>
+    <tbody>
+      <% team.forEach(function (m) { %>
+        <tr>
+          <td><strong><%= m.name || '' %></strong> <%= m.email %></td>
+          <td>
+            <% if (m.id === user.id) { %><span class="badge-soft violet"><%= t(m.role) %></span><% } else { %>
+            <form method="post" action="<%= base %>/team/<%= m.id %>" class="d-flex gap-2">
+              <select class="form-select" name="role" style="max-width:170px" onchange="this.form.submit()">
+                <% ['staff','manager','owner'].forEach(function (r) { %><option value="<%= r %>" <%= m.role === r ? 'selected' : '' %>><%= t(r) %></option><% }) %>
+              </select>
+            </form>
+            <% } %>
+          </td>
+          <td><% if (m.id !== user.id) { %><form method="post" action="<%= base %>/team/<%= m.id %>" data-confirm="<%= t('Remove') %>?"><input type="hidden" name="_action" value="remove"><button class="button danger small"><%= t('Remove') %></button></form><% } %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+</section>
+<%- include('../partials/ws-end') %>

@@ -1,0 +1,49 @@
+<%- include('partials/public-start') %>
+<section class="public-wide">
+  <div class="heading">
+    <div>
+      <h1><%= store.name %></h1>
+      <% if (store.description) { %><p><%= store.description %></p><% } %>
+    </div>
+    <a class="button primary" href="/join/<%= store.slug %>"><i data-lucide="sparkles"></i> <%= t('Join now') %></a>
+  </div>
+
+  <div class="grid-2" style="align-items:start">
+    <section class="panel panel-pad stack">
+      <div class="store-meta" style="font-size:.96rem;gap:10px">
+        <% if (store.address) { %><div><i data-lucide="map-pin"></i><span><%= store.address %></span></div><% } %>
+        <% if (store.hours) { %><div><i data-lucide="clock"></i><span><%= store.hours %></span></div><% } %>
+        <% if (store.phone) { %><div><i data-lucide="phone"></i><span><%= store.phone %></span></div><% } %>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <% if (store.map_url) { %><a class="button outline small" href="<%= store.map_url %>" target="_blank" rel="noopener"><i data-lucide="map"></i> <%= t('Open in Maps') %></a><% } %>
+        <% if (store.website) { %><a class="button outline small" href="<%= store.website %>" target="_blank" rel="noopener"><i data-lucide="globe"></i> <%= t('Website') %></a><% } %>
+      </div>
+    </section>
+
+    <section class="panel panel-pad stack">
+      <h2><%= t('Rewards offered') %></h2>
+      <% if (store.earn_mode === 'spend') { %>
+        <div class="coupon"><i data-lucide="coins"></i><div><strong><%= t('Points') %></strong><small><%= t('Customers earn {rate} points for every 1 {currency} spent.', { rate: Number(store.points_per_currency), currency: store.currency }) %></small></div></div>
+      <% } else if (store.earn_mode === 'product') { %>
+        <div class="coupon"><i data-lucide="gift"></i><div><strong><%= t('Points') %></strong><small><%= t('1 point = {money}', { money: money(store.point_value, store.currency) }) %></small></div></div>
+      <% } %>
+      <% rewards.forEach(function (r) { const c = r.config || {}; %>
+        <div class="coupon">
+          <i data-lucide="sparkles"></i>
+          <div>
+            <strong><%= r.name %></strong>
+            <small>
+              <% if (r.type === 'stamp') { %><%= t('Stamps needed') %>: <%= c.stamps_required %> → <%= c.reward_title || t('Free item') %>
+              <% } else if (r.type === 'cashback') { %><%= c.percent %>% <%= t('Cashback') %>
+              <% } else if (r.type === 'spend_reward') { %><%= money(c.threshold, store.currency) %> → <%= money(c.reward_amount, store.currency) %>
+              <% } else if (r.type === 'onboarding') { %><%= t('Welcome gift') %><% } %>
+            </small>
+          </div>
+        </div>
+      <% }) %>
+      <a class="button primary full" href="/join/<%= store.slug %>"><%= t('Join the rewards program') %></a>
+    </section>
+  </div>
+</section>
+<%- include('partials/public-end') %>

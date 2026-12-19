@@ -1,0 +1,27 @@
+<%- include('../partials/ws-start') %>
+<% const base = '/b/' + business.slug; %>
+<section class="heading">
+  <div><h1><%= t('Marketing') %></h1><p><%= t('Send news and offers to customers who opted in.') %></p></div>
+</section>
+<div class="overview-grid" style="align-items:start">
+  <section class="panel panel-pad">
+    <div class="panel-heading"><h2><%= t('New message') %></h2></div>
+    <form method="post" action="<%= base %>/marketing" class="stack" data-confirm="<%= t('Send to {n} customers', { n: optedIn }) %>?">
+      <div><label class="form-label"><%= t('Subject') %></label><input class="form-control" name="subject" required maxlength="200" placeholder="New menu this week at {business}!"></div>
+      <div><label class="form-label"><%= t('Message') %></label><textarea class="form-control" name="body" required rows="8" placeholder="Hi {name},&#10;&#10;You have {points} points with us…"></textarea>
+        <p class="form-text"><%= t('You can use {name}, {business} and {points} in your message.') %></p></div>
+      <div><button class="button primary" <%= optedIn ? '' : 'disabled' %>><i data-lucide="send"></i> <%= t('Send to {n} customers', { n: optedIn }) %></button></div>
+    </form>
+  </section>
+  <section class="panel quick-panel">
+    <div class="panel-heading"><h2><%= t('Sent messages') %></h2></div>
+    <% if (!campaigns.length) { %><p class="muted"><%= t('No messages sent yet.') %></p><% } %>
+    <% campaigns.forEach(function (c) { %>
+      <div class="quick-row">
+        <span class="tile-icon <%= c.kind === 'holiday' ? 'sand' : 'violet' %>"><i data-lucide="<%= c.kind === 'holiday' ? 'gift' : 'megaphone' %>"></i></span>
+        <span><strong><%= c.subject %></strong><small><%= fmtDateTime(c.created_at) %> · <%= c.sent_count %> <%= t('Recipients').toLowerCase() %></small></span>
+      </div>
+    <% }) %>
+  </section>
+</div>
+<%- include('../partials/ws-end') %>

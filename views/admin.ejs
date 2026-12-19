@@ -1,0 +1,96 @@
+<%- include('partials/public-start') %>
+<section class="public-wide" style="max-width:1160px">
+  <%- include('partials/flash') %>
+  <div class="heading">
+    <div><h1><%= t('Perkline administration') %></h1><p><%= t('Create businesses, give owners access and see the whole platform.') %></p></div>
+    <form method="post" action="/admin/demo" class="inline-form">
+      <button class="button outline"><i data-lucide="sparkles"></i> <%= t('Load sample businesses') %></button>
+    </form>
+  </div>
+  <div class="metrics">
+    <div class="metric panel static"><span class="tile-icon mint"><i data-lucide="store"></i></span><p><%= t('Businesses') %></p><strong><%= totals.businesses %></strong></div>
+    <div class="metric panel static"><span class="tile-icon violet"><i data-lucide="users"></i></span><p><%= t('Users') %></p><strong><%= totals.users %></strong></div>
+    <div class="metric panel static"><span class="tile-icon sand"><i data-lucide="receipt"></i></span><p><%= t('Total sales') %></p><strong><%= totals.sales %></strong></div>
+    <div class="metric panel static"><span class="tile-icon blue"><i data-lucide="gift"></i></span><p><%= t('Points awarded') %></p><strong><%= totals.points %></strong></div>
+  </div>
+
+  <section class="panel panel-pad mb-section">
+    <div class="panel-heading"><h2><%= t('Create business') %></h2></div>
+    <form method="post" action="/admin/businesses" class="row g-2 align-items-end">
+      <div class="col-md-4"><label class="form-label"><%= t('Business name') %></label><input class="form-control" name="name" required></div>
+      <div class="col-md-4"><label class="form-label"><%= t('Owner email') %></label><input class="form-control" type="email" name="owner_email" placeholder="owner@example.com"></div>
+      <div class="col-md-2"><label class="form-label"><%= t('Currency') %></label><select class="form-select" name="currency"><% currencies.forEach(function (c) { %><option><%= c %></option><% }) %></select></div>
+      <div class="col-md-2"><button class="button primary full"><i data-lucide="plus"></i> <%= t('Add') %></button></div>
+    </form>
+  </section>
+
+  <section class="panel activity-panel mb-section">
+    <div class="panel-heading"><h2><%= t('All businesses') %></h2></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th><%= t('Business') %></th><th><%= t('Owner email') %></th><th><%= t('Customers') %></th><th><%= t('Currency') %></th><th><%= t('Joined') %></th><th></th></tr></thead>
+      <tbody>
+        <% businesses.forEach(function (b) { %>
+          <tr>
+            <td><strong><%= b.name %></strong><br><span class="muted tiny">/<%= b.slug %></span></td>
+            <td><%= b.owners || '—' %></td>
+            <td><%= b.customers %></td>
+            <td><%= b.currency %></td>
+            <td><%= fmtDate(b.created_at) %></td>
+            <td class="d-flex gap-1">
+              <a class="button outline small" href="/b/<%= b.slug %>"><%= t('Open panel') %></a>
+              <form method="post" action="/admin/businesses/<%= b.id %>/delete" data-confirm="<%= t('Delete') %> <%= b.name %>?"><button class="button danger small"><i data-lucide="trash-2"></i></button></form>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (!businesses.length) { %><tr><td colspan="6" class="muted">—</td></tr><% } %>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="panel panel-pad mb-section">
+    <div class="panel-heading">
+      <h2><%= t('Database backup & restore') %></h2>
+      <p><%= t('Download a full JSON backup anytime, or restore from a backup file.') %></p>
+    </div>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+      <a class="button outline" href="/admin/backup"><i data-lucide="download"></i> <%= t('Download backup') %></a>
+      <form method="post" action="/admin/restore" id="restore-form" class="d-flex gap-2 align-items-center flex-wrap m-0" data-confirm="<%= t('Restore backup') %>?">
+        <input type="hidden" name="backup_json" id="backup-json-field">
+        <input class="form-control" style="max-width:280px" type="file" id="backup-file" accept="application/json,.json" required>
+        <button class="button outline" type="submit" id="restore-btn" disabled><i data-lucide="upload"></i> <%= t('Restore backup') %></button>
+      </form>
+    </div>
+  </section>
+
+  <section class="panel activity-panel">
+    <div class="panel-heading"><h2><%= t('Users') %></h2></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th><%= t('Email') %></th><th><%= t('Name') %></th><th><%= t('Joined') %></th><th><%= t('Role') %></th><th></th></tr></thead>
+      <tbody>
+        <% users.forEach(function (u) { %>
+          <tr>
+            <td><%= u.email %></td><td><%= u.name || '—' %></td><td><%= fmtDate(u.created_at) %></td>
+            <td><% if (u.is_admin) { %><span class="badge-soft violet"><%= t('Platform admin') %></span><% } %></td>
+            <td><% if (u.id !== user.id) { %><form method="post" action="/admin/users/<%= u.id %>/admin"><button class="button outline small"><%= t(u.is_admin ? 'Remove admin' : 'Make admin') %></button></form><% } %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+  </section>
+</section>
+<script>
+  (function () {
+    var fileIn = document.getElementById('backup-file');
+    var hidden = document.getElementById('backup-json-field');
+    var btn = document.getElementById('restore-btn');
+    if (!fileIn) return;
+    fileIn.addEventListener('change', function () {
+      var f = fileIn.files && fileIn.files[0];
+      if (!f) { hidden.value = ''; btn.disabled = true; return; }
+      var reader = new FileReader();
+      reader.onload = function () { hidden.value = reader.result; btn.disabled = false; };
+      reader.readAsText(f);
+    });
+  })();
+</script>
+<%- include('partials/public-end') %>

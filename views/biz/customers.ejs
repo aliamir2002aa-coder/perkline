@@ -1,0 +1,40 @@
+<%- include('../partials/ws-start') %>
+<% const base = '/b/' + business.slug; %>
+<section class="heading">
+  <div><h1><%= t('Customers') %></h1><p><%= t('Everyone who joined your rewards program.') %></p></div>
+  <form method="get" class="d-flex gap-2"><input class="form-control" name="search" value="<%= search %>" placeholder="<%= t('Search by email') %>"><button class="button outline"><i data-lucide="search"></i></button></form>
+</section>
+
+<% if (can('manager')) { %>
+<section class="panel panel-pad mb-section">
+  <div class="panel-heading"><h2><%= t('Add points') %></h2></div>
+  <form method="post" action="<%= base %>/customers/points" class="row g-2 align-items-end">
+    <div class="col-md-6"><label class="form-label"><%= t('Customer email') %></label><input class="form-control" type="email" name="email" required></div>
+    <div class="col-md-3"><label class="form-label"><%= t('Points') %></label><input class="form-control" type="number" name="points" min="1" required></div>
+    <div class="col-md-3"><button class="button primary full"><i data-lucide="plus"></i> <%= t('Add points') %></button></div>
+  </form>
+</section>
+<% } %>
+
+<section class="panel activity-panel">
+  <% if (!customers.length) { %><div class="empty"><i data-lucide="users"></i><p><%= t('No customers yet.') %></p></div><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th><%= t('Customer') %></th><th><%= t('Points') %></th><th><%= t('Visits') %></th><th><%= t('Total spent') %></th><th><%= t('Joined') %></th><th><%= t('Last visit') %></th><th><%= t('Marketing') %></th><th></th></tr></thead>
+    <tbody>
+      <% customers.forEach(function (c) { %>
+        <tr>
+          <td><strong><%= c.name || '' %></strong> <span class="muted"><%= c.email %></span></td>
+          <td><span class="badge-soft violet"><%= c.balance %></span></td>
+          <td><%= c.visits %></td>
+          <td><%= money(c.total_spent) %></td>
+          <td><%= fmtDate(c.joined_at) %></td>
+          <td><%= fmtDate(c.last_visit_at) %></td>
+          <td><%= c.marketing_opt_in ? '✓' : '—' %></td>
+          <td><a class="button outline small" href="<%= base %>/redeem?q=<%= c.public_code %>"><i data-lucide="badge-percent"></i></a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+<%- include('../partials/ws-end') %>

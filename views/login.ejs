@@ -1,0 +1,26 @@
+<%- include('partials/public-start') %>
+<div class="center-wrap">
+  <section class="panel center-card">
+    <% if (sentTo) { %>
+      <div class="success-icon"><i data-lucide="mail-check"></i></div>
+      <h1><%= t('Check your email') %></h1>
+      <p class="lead-text"><%= t("We sent a sign-in link to {email}. Open it on this device to stay signed in.", { email: sentTo }) %></p>
+      <% if (devLink) { %>
+        <div class="alert-info"><span><%= t('Email sending is not set up yet. Use this link to sign in:') %><br><a href="<%= devLink %>" id="dev-link"><%= devLink %></a></span></div>
+      <% } %>
+    <% } else { %>
+      <h1><%= t('Sign in to Perkline') %></h1>
+      <p class="lead-text"><%= t("Enter your email and we'll send you a sign-in link. No password needed.") %></p>
+      <% if (error) { %><div class="alert-err"><%= error %></div><% } %>
+      <form method="post" action="/login" class="stack">
+        <input type="hidden" name="next" value="<%= next %>">
+        <div>
+          <label class="form-label" for="email"><%= t('Email address') %></label>
+          <input class="form-control" type="email" id="email" name="email" value="<%= email %>" required autocomplete="email" placeholder="you@example.com">
+        </div>
+        <button class="button primary full"><i data-lucide="send"></i> <%= t('Send sign-in link') %></button>
+      </form>
+    <% } %>
+  </section>
+</div>
+<%- include('partials/public-end') %>

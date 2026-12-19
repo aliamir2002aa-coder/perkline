@@ -1,0 +1,107 @@
+<%- include('../partials/ws-start') %>
+<%
+  const base = '/b/' + business.slug;
+  const info = {
+    stamp: { label: 'Stamp card', icon: 'stamp', color: 'mint', desc: 'Collect stamps on each visit (or product) and get a free item.' },
+    cashback: { label: 'Cashback', icon: 'coins', color: 'sand', desc: 'Give back a percentage of every purchase as points.' },
+    spend_reward: { label: 'Reward for amount spent', icon: 'piggy-bank', color: 'blue', desc: 'Spend a set amount and get a discount coupon.' },
+    onboarding: { label: 'Onboarding promo', icon: 'party-popper', color: 'violet', desc: 'Welcome gift for new customers.' },
+    fixed_discount: { label: 'Fixed discount', icon: 'ticket-percent', color: 'sand', desc: 'A discount coupon you can give to customers at any time.' },
+  };
+  const describe = (r) => {
+    const c = r.config || {};
+    if (r.type === 'stamp') return t('Stamps needed') + ': ' + c.stamps_required + ' → ' + (c.reward_title || '');
+    if (r.type === 'cashback') return c.percent + '%';
+    if (r.type === 'spend_reward') return money(c.threshold) + ' → ' + money(c.reward_amount);
+    if (r.type === 'onboarding') return c.bonus_type === 'points' ? ('+' + c.value + ' ' + t('points')) : c.bonus_type === 'percent' ? (c.value + '%') : c.bonus_type === 'item' ? t('Free item') : money(c.value);
+    if (r.type === 'fixed_discount') return c.kind === 'percent' ? (c.value + '%') : money(c.value);
+    return '';
+  };
+%>
+<section class="heading">
+  <div><h1><%= t('Reward modules') %></h1><p><%= t('Turn on the reward types you want to offer.') %></p></div>
+</section>
+
+<div class="wallet-grid">
+  <% rewards.forEach(function (r) { const i = info[r.type]; %>
+    <section class="panel reward-card <%= r.active ? '' : 'off' %>">
+      <div class="reward-type">
+        <span class="tile-icon <%= i.color %>"><i data-lucide="<%= i.icon %>"></i></span>
+        <div><h3><%= r.name %></h3><p><%= t(i.label) %> · <%= describe(r) %></p></div>
+      </div>
+      <% if (can('manager')) { %>
+      <div class="d-flex gap-2 flex-wrap">
+        <form method="post" action="<%= base %>/rewards/<%= r.id %>" class="inline-form"><input type="hidden" name="_action" value="toggle"><button class="button outline small"><%= t(r.active ? 'Turn off' : 'Turn on') %></button></form>
+        <% if (r.type === 'fixed_discount' && r.active) { %>
+          <form method="post" action="<%= base %>/rewards/<%= r.id %>" class="inline-form" data-confirm="<%= t('Give to all customers') %>?"><input type="hidden" name="_action" value="give_all"><button class="button outline small"><i data-lucide="send"></i> <%= t('Give to all customers') %></button></form>
+        <% } %>
+        <form method="post" action="<%= base %>/rewards/<%= r.id %>" class="inline-form" data-confirm="<%= t('Delete') %>?"><input type="hidden" name="_action" value="delete"><button class="button danger small"><i data-lucide="trash-2"></i></button></form>
+      </div>
+      <% } %>
+    </section>
+  <% }) %>
+</div>
+<% if (!rewards.length) { %><section class="panel section mb-section"><div class="empty"><i data-lucide="puzzle"></i><p><%= t('No reward modules yet.') %></p></div></section><% } %>
+
+<% if (can('manager')) { %>
+<section class="panel panel-pad">
+  <div class="panel-heading"><h2><%= t('Add reward') %></h2></div>
+  <form method="post" action="<%= base %>/rewards" class="stack" id="reward-form">
+    <div class="grid-2">
+      <div>
+        <label class="form-label"><%= t('Type') %></label>
+        <select class="form-select" name="type" id="reward-type">
+          <% types.forEach(function (ty) { %><option value="<%= ty %>"><%= t(info[ty].label) %></option><% }) %>
+        </select>
+        <p class="form-text" id="reward-desc"></p>
+      </div>
+      <div><label class="form-label"><%= t('Name') %></label><input class="form-control" name="name" required maxlength="120" placeholder="e.g. Coffee card"></div>
+    </div>
+
+    <div data-for="stamp" class="grid-3">
+      <div><label class="form-label"><%= t('Stamps needed') %></label><input class="form-control" type="number" name="stamps_required" value="10" min="1"></div>
+      <div><label class="form-label"><%= t('Reward (free item)') %></label><input class="form-control" name="reward_title" placeholder="1 free coffee"></div>
+      <div><label class="form-label"><%= t('Only count this product') %></label>
+        <select class="form-select" name="product_id"><option value=""><%= t('Any visit') %></option><% products.forEach(function (p) { %><option value="<%= p.id %>"><%= p.name %></option><% }) %></select></div>
+    </div>
+    <div data-for="cashback" class="grid-3">
+      <div><label class="form-label"><%= t('Cashback percent') %></label><input class="form-control" type="number" step="0.1" name="percent" value="5" min="0"></div>
+    </div>
+    <div data-for="spend_reward" class="grid-3">
+      <div><label class="form-label"><%= t('Spend amount') %> (<%= business.currency %>)</label><input class="form-control" type="number" step="0.01" name="threshold" value="500"></div>
+      <div><label class="form-label"><%= t('Discount amount') %> (<%= business.currency %>)</label><input class="form-control" type="number" step="0.01" name="reward_amount" value="50"></div>
+    </div>
+    <div data-for="onboarding" class="grid-3">
+      <div><label class="form-label"><%= t('Gift type') %></label>
+        <select class="form-select" name="bonus_type"><option value="points"><%= t('Bonus points') %></option><option value="amount"><%= t('Amount off') %></option><option value="percent"><%= t('Percent off') %></option><option value="item"><%= t('Free item') %></option></select></div>
+      <div><label class="form-label"><%= t('Value') %></label><input class="form-control" type="number" step="0.01" name="value" value="50"></div>
+      <div><label class="form-label"><%= t('Coupon title') %></label><input class="form-control" name="title" placeholder="Welcome gift"></div>
+    </div>
+    <div data-for="fixed_discount" class="grid-3">
+      <div><label class="form-label"><%= t('Coupon type') %></label>
+        <select class="form-select" name="kind"><option value="amount"><%= t('Amount off') %></option><option value="percent"><%= t('Percent off') %></option></select></div>
+      <div><label class="form-label"><%= t('Value') %></label><input class="form-control" type="number" step="0.01" name="value" value="10" data-dup></div>
+    </div>
+    <div data-for="stamp spend_reward onboarding fixed_discount" class="grid-3">
+      <div><label class="form-label"><%= t('Coupon valid for (days)') %></label><input class="form-control" type="number" name="valid_days" value="30" min="1"></div>
+    </div>
+    <div><button class="button primary"><i data-lucide="plus"></i> <%= t('Add reward') %></button></div>
+  </form>
+</section>
+<script>
+  (function () {
+    var descs = <%- JSON.stringify(Object.fromEntries(Object.entries(info).map(([k, v]) => [k, t(v.desc)]))) %>;
+    var sel = document.getElementById('reward-type');
+    function show() {
+      document.querySelectorAll('#reward-form [data-for]').forEach(function (el) {
+        var on = el.getAttribute('data-for').split(' ').indexOf(sel.value) >= 0;
+        el.style.display = on ? '' : 'none';
+        el.querySelectorAll('input,select').forEach(function (i) { i.disabled = !on; });
+      });
+      document.getElementById('reward-desc').textContent = descs[sel.value];
+    }
+    sel.addEventListener('change', show); show();
+  })();
+</script>
+<% } %>
+<%- include('../partials/ws-end') %>

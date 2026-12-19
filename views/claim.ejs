@@ -1,0 +1,61 @@
+<%- include('partials/public-start') %>
+<%
+  const errors = {
+    not_found: 'This QR code is not valid.',
+    already_claimed: 'This QR code has already been used.',
+    cancelled: 'This QR code is not valid.',
+    bad_email: 'Please enter a valid email address.',
+  };
+%>
+<div class="center-wrap">
+  <section class="panel center-card">
+    <% if (result) { %>
+      <div class="success-icon"><i data-lucide="party-popper"></i></div>
+      <h1><%= result.already ? t('You already claimed these points.') : t('Points added!') %></h1>
+      <% if (!result.already) { %><p class="lead-text"><%= t('{points} points were added to {email}.', { points: result.points, email: emailAddr }) %></p><% } %>
+      <div class="big-points">
+        <strong><%= result.balance %></strong>
+        <span><%= t('Your balance at {business}: {points} points', { business: result.business.name, points: result.balance }) %></span>
+      </div>
+      <% (result.gifts || []).forEach(function (g) { %>
+        <div class="coupon"><i data-lucide="gift"></i><div><strong><%= t('Welcome gift') %></strong><small><%= g.type === 'points' ? ('+' + g.value + ' ' + t('points')) : g.coupon.title %></small></div></div>
+      <% }) %>
+      <% (result.rewards || []).forEach(function (r) { if (r.earned || r.type === 'cashback') { %>
+        <div class="coupon"><i data-lucide="sparkles"></i><div><strong><%= r.name %></strong><small><%= r.type === 'cashback' ? ('+' + r.points + ' ' + t('points')) : t('New coupon') %></small></div></div>
+      <% } }) %>
+      <% if (user) { %>
+        <a class="button primary full mt-2" href="/wallet"><%= t('View my rewards') %></a>
+      <% } else { %>
+        <% if (autoSent) { %>
+          <div class="alert-ok mt-3 mb-2"><i data-lucide="mail-check"></i><span><%= t('We also sent a sign-in link to {email} so you can open your wallet anytime.', { email: emailAddr }) %></span></div>
+          <% if (devLink) { %><div class="alert-info"><span><a href="<%= devLink %>" id="dev-link"><%= devLink %></a></span></div><% } %>
+        <% } else { %>
+          <p class="muted tiny mt-3"><%= t('Want to see all your rewards? Get a sign-in link by email.') %></p>
+        <% } %>
+        <form method="post" action="/send-link">
+          <input type="hidden" name="email" value="<%= emailAddr %>">
+          <button class="button outline full"><i data-lucide="mail"></i> <%= t('Email me a sign-in link') %></button>
+        </form>
+      <% } %>
+    <% } else if (!sale || (error && error !== 'bad_email')) { %>
+      <div class="success-icon" style="background:#fff1ef;color:#b42318"><i data-lucide="qr-code"></i></div>
+      <h1><%= t(errors[error] || 'This QR code is not valid.') %></h1>
+      <a class="button outline mt-3" href="/"><%= t('Go home') %></a>
+    <% } else { %>
+      <span class="badge-soft violet mb-2"><%= sale.business_name %></span>
+      <h1><%= t('Claim your points') %></h1>
+      <div class="big-points">
+        <strong>+<%= sale.points %></strong>
+        <span><%= t('You earned {points} points at {business}.', { points: sale.points, business: sale.business_name }) %></span>
+      </div>
+      <p class="lead-text"><%= t('Enter your email to add them to your rewards.') %></p>
+      <% if (error === 'bad_email') { %><div class="alert-err"><%= t(errors.bad_email) %></div><% } %>
+      <form method="post" action="/claim/<%= sale.token %>" class="stack">
+        <input class="form-control" type="email" name="email" value="<%= emailAddr %>" required autocomplete="email" placeholder="you@example.com" aria-label="<%= t('Email address') %>">
+        <label class="check"><input type="checkbox" name="marketing" checked> <%= t('Send me news and offers from {business}', { business: sale.business_name }) %></label>
+        <button class="button primary full"><i data-lucide="gift"></i> <%= t('Claim points') %></button>
+      </form>
+    <% } %>
+  </section>
+</div>
+<%- include('partials/public-end') %>

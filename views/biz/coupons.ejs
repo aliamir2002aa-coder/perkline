@@ -1,0 +1,57 @@
+<%- include('../partials/ws-start') %>
+<% const base = '/b/' + business.slug; %>
+<section class="heading">
+  <div><h1><%= t('Coupons') %></h1><p><%= t('Birthday and holiday coupons for your customers.') %></p></div>
+</section>
+
+<div class="grid-2 mb-section" style="align-items:start">
+  <section class="panel panel-pad">
+    <div class="reward-type mb-3"><span class="tile-icon violet"><i data-lucide="cake"></i></span><div><h2><%= t('Birthday coupons') %></h2><p><%= t('Automatically send a coupon to customers on their birthday.') %></p></div></div>
+    <form method="post" action="<%= base %>/coupons/birthday" class="stack">
+      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="bd" name="birthday_enabled" <%= business.birthday_enabled ? 'checked' : '' %>><label class="form-check-label" for="bd"><%= t('Send birthday coupons') %></label></div>
+      <div class="grid-3">
+        <div><label class="form-label"><%= t('Coupon type') %></label><select class="form-select" name="birthday_coupon_kind"><option value="percent" <%= business.birthday_coupon_kind==='percent'?'selected':'' %>><%= t('Percent off') %></option><option value="amount" <%= business.birthday_coupon_kind==='amount'?'selected':'' %>><%= t('Amount off') %></option></select></div>
+        <div><label class="form-label"><%= t('Value') %></label><input class="form-control" type="number" step="0.01" name="birthday_coupon_value" value="<%= Number(business.birthday_coupon_value) %>"></div>
+        <div><label class="form-label"><%= t('Coupon valid for (days)') %></label><input class="form-control" type="number" name="birthday_coupon_days" value="<%= business.birthday_coupon_days %>"></div>
+      </div>
+      <div><label class="form-label"><%= t('Birthday message') %></label><textarea class="form-control" name="birthday_message" placeholder="Happy birthday {name}! 🎉 {business} has a gift for you: {coupon}."><%= business.birthday_message || '' %></textarea>
+        <p class="form-text">{name} {business} {coupon} {code}</p></div>
+      <div><button class="button primary"><%= t('Save') %></button></div>
+    </form>
+  </section>
+
+  <section class="panel panel-pad">
+    <div class="reward-type mb-3"><span class="tile-icon sand"><i data-lucide="gift"></i></span><div><h2><%= t('Holiday coupon') %></h2><p><%= t('Send a coupon to all customers for a holiday or special day.') %></p></div></div>
+    <form method="post" action="<%= base %>/coupons/holiday" class="stack" data-confirm="<%= t('Send holiday coupon') %>?">
+      <div><label class="form-label"><%= t('Coupon title') %></label><input class="form-control" name="title" required placeholder="Bayram special: 20% off"></div>
+      <div class="grid-3">
+        <div><label class="form-label"><%= t('Coupon type') %></label><select class="form-select" name="kind"><option value="percent"><%= t('Percent off') %></option><option value="amount"><%= t('Amount off') %></option></select></div>
+        <div><label class="form-label"><%= t('Value') %></label><input class="form-control" type="number" step="0.01" name="value" value="20"></div>
+        <div><label class="form-label"><%= t('Coupon valid for (days)') %></label><input class="form-control" type="number" name="valid_days" value="7"></div>
+      </div>
+      <div><label class="form-label"><%= t('Message') %> <span class="muted tiny">(<%= t('optional') %>)</span></label><textarea class="form-control" name="message" placeholder="Hi {name}, happy holidays from {business}! Here is a gift: {coupon}"></textarea></div>
+      <div><button class="button primary"><i data-lucide="send"></i> <%= t('Send holiday coupon') %></button></div>
+    </form>
+  </section>
+</div>
+
+<section class="panel activity-panel">
+  <div class="panel-heading"><h2><%= t('Issued coupons') %></h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th><%= t('Code') %></th><th><%= t('Coupon title') %></th><th><%= t('Customer') %></th><th><%= t('Source') %></th><th><%= t('Expiry') %></th><th><%= t('Status') %></th></tr></thead>
+    <tbody>
+      <% coupons.forEach(function (c) { const expired = c.valid_until && new Date(c.valid_until) < new Date(); %>
+        <tr>
+          <td style="font-family:ui-monospace,Consolas,monospace"><%= c.code %></td>
+          <td><%= c.title %></td>
+          <td><%= c.email %></td>
+          <td><span class="badge-soft"><%= c.source %></span></td>
+          <td><%= fmtDate(c.valid_until) %></td>
+          <td><span class="badge-soft <%= c.used_at ? 'blue' : expired ? 'red' : 'green' %>"><%= t(c.used_at ? 'Used' : expired ? 'Expired' : 'Available') %></span></td>
+        </tr>
+      <% }) %>
+      <% if (!coupons.length) { %><tr><td colspan="6" class="muted">—</td></tr><% } %>
+    </tbody>
+  </table></div>
+</section>
+<%- include('../partials/ws-end') %>

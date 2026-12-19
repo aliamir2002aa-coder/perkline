@@ -1,0 +1,35 @@
+<%- include('partials/public-start') %>
+<section class="public-wide">
+  <div class="heading">
+    <div>
+      <h1><%= t('Explore stores') %></h1>
+      <p><%= t('Discover local businesses where you can earn Perkline rewards.') %></p>
+    </div>
+  </div>
+
+  <% if (!stores.length) { %>
+    <section class="panel section"><div class="empty"><i data-lucide="store"></i><p><%= t('No public stores listed yet.') %></p></div></section>
+  <% } else { %>
+    <div class="wallet-grid">
+      <% stores.forEach(function (s) { %>
+        <section class="panel store-card">
+          <div class="d-flex align-items-center gap-2">
+            <span class="business-avatar"><%= s.name.charAt(0).toUpperCase() %></span>
+            <h2 class="m-0"><%= s.name %></h2>
+          </div>
+          <% if (s.description) { %><p class="muted" style="font-size:.92rem"><%= s.description %></p><% } %>
+          <div class="store-meta">
+            <% if (s.address) { %><div><i data-lucide="map-pin"></i><span><%= s.address %></span></div><% } %>
+            <% if (s.hours) { %><div><i data-lucide="clock"></i><span><%= s.hours %></span></div><% } %>
+            <% if (s.phone) { %><div><i data-lucide="phone"></i><span><%= s.phone %></span></div><% } %>
+          </div>
+          <div class="d-flex gap-2 mt-auto pt-2 flex-wrap">
+            <a class="button primary small" href="/join/<%= s.slug %>"><i data-lucide="sparkles"></i> <%= t('Join now') %></a>
+            <a class="button outline small" href="/s/<%= s.slug %>"><%= t('View store') %></a>
+          </div>
+        </section>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+<%- include('partials/public-end') %>

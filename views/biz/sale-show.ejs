@@ -1,0 +1,45 @@
+<%- include('../partials/ws-start') %>
+<% const base = '/b/' + business.slug; %>
+<div class="grid-2" style="align-items:start">
+  <section class="panel panel-pad text-center">
+    <% if (sale.status === 'open') { %>
+      <h2 class="mb-3"><%= t('Scan to claim {points} points', { points: sale.points }) %></h2>
+      <img class="sale-qr" src="<%= qrImage %>" alt="QR">
+      <p class="mt-3" id="status"><span class="waiting"><span class="pulse"></span> <%= t('Waiting for the customer to scan…') %></span></p>
+      <div class="d-flex gap-2 justify-content-center flex-wrap">
+        <button class="button outline small" data-copy="<%= url %>" data-copied="<%= t('Copied!') %>"><i data-lucide="link"></i> <%= t('Copy link') %></button>
+        <form method="post" action="<%= base %>/sales/<%= sale.id %>/cancel" class="inline-form"><button class="button danger small"><%= t('Cancel sale') %></button></form>
+      </div>
+    <% } else if (sale.status === 'claimed') { %>
+      <div class="success-icon mx-auto"><i data-lucide="check"></i></div>
+      <h2><%= t('Points awarded to {email}.', { email: sale.customer }) %></h2>
+      <p class="muted">+<%= sale.points %> <%= t('points') %></p>
+    <% } else { %>
+      <h2><%= t('cancelled') %></h2>
+    <% } %>
+  </section>
+  <section class="panel panel-pad">
+    <div class="panel-heading"><h2><%= t('Sales') %> #<%= sale.id %></h2></div>
+    <div class="table-wrap"><table>
+      <tbody>
+        <% (sale.items || []).forEach(function (i) { %><tr><td><%= i.qty %> × <%= i.name %></td><td><%= i.qty * i.points %> <%= t('points') %></td></tr><% }) %>
+        <tr><td><strong><%= t('Amount') %></strong></td><td><strong><%= money(sale.amount) %></strong></td></tr>
+        <tr><td><strong><%= t('Points') %></strong></td><td><strong><%= sale.points %></strong></td></tr>
+        <tr><td><%= t('Status') %></td><td><span class="badge-soft <%= sale.status === 'claimed' ? 'green' : sale.status === 'open' ? 'violet' : 'red' %>"><%= t(sale.status) %></span></td></tr>
+      </tbody>
+    </table></div>
+    <a class="button primary full mt-3" href="<%= base %>/sales/new"><i data-lucide="plus"></i> <%= t('New sale QR') %></a>
+  </section>
+</div>
+<% if (sale.status === 'open') { %>
+<script>
+  (function poll() {
+    setTimeout(function () {
+      fetch('<%= base %>/sales/<%= sale.id %>/status').then(function (r) { return r.json(); }).then(function (d) {
+        if (d.status !== 'open') location.reload(); else poll();
+      }).catch(poll);
+    }, 2500);
+  })();
+</script>
+<% } %>
+<%- include('../partials/ws-end') %>

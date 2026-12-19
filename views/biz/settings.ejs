@@ -1,0 +1,50 @@
+<%- include('../partials/ws-start') %>
+<% const base = '/b/' + business.slug; const b = business; %>
+<section class="heading">
+  <div><h1><%= t('Business settings') %></h1><p><%= t('Control points, currency, expiry and reminders.') %></p></div>
+</section>
+<form method="post" action="<%= base %>/settings" class="stack">
+  <div class="grid-2" style="align-items:start">
+    <section class="panel panel-pad stack">
+      <div class="panel-heading m-0"><h2><%= t('Business details') %></h2></div>
+      <div><label class="form-label"><%= t('Business name') %></label><input class="form-control" name="name" value="<%= b.name %>" required></div>
+      <div><label class="form-label"><%= t('Description') %></label><input class="form-control" name="description" value="<%= b.description || '' %>"></div>
+      <div class="grid-2">
+        <div><label class="form-label"><%= t('Address') %></label><input class="form-control" name="address" value="<%= b.address || '' %>"></div>
+        <div><label class="form-label"><%= t('Phone') %></label><input class="form-control" name="phone" value="<%= b.phone || '' %>"></div>
+      </div>
+      <div><label class="form-label"><%= t('Currency') %></label>
+        <select class="form-select" name="currency"><% currencies.forEach(function (c) { %><option <%= b.currency === c ? 'selected' : '' %>><%= c %></option><% }) %></select></div>
+    </section>
+
+    <section class="panel panel-pad stack">
+      <div class="panel-heading m-0"><h2><%= t('How customers earn points') %></h2></div>
+      <div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="earn_mode" id="m1" value="product" <%= b.earn_mode === 'product' ? 'checked' : '' %>><label class="form-check-label" for="m1"><%= t('Per product (each product has its own points)') %></label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="earn_mode" id="m2" value="spend" <%= b.earn_mode === 'spend' ? 'checked' : '' %>><label class="form-check-label" for="m2"><%= t('Per money spent (points for every 1 unit of currency)') %></label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="earn_mode" id="m3" value="none" <%= b.earn_mode === 'none' ? 'checked' : '' %>><label class="form-check-label" for="m3"><%= t('Modules only — no base points (use Stamp cards, Cashback, or Spend rewards)') %></label></div>
+      </div>
+      <div><label class="form-label"><%= t('Points for every 1 {currency} spent', { currency: b.currency }) %></label><input class="form-control" type="number" step="0.01" min="0" name="points_per_currency" value="<%= Number(b.points_per_currency) %>"></div>
+      <div class="grid-2">
+        <div><label class="form-label"><%= t('Value of 1 point ({currency})', { currency: b.currency }) %></label><input class="form-control" type="number" step="0.0001" min="0" name="point_value" value="<%= Number(b.point_value) %>">
+          <p class="form-text"><%= t('Example: 100 points × {value} = {money} discount', { value: Number(b.point_value), money: money(100 * Number(b.point_value)) }) %></p></div>
+        <div><label class="form-label"><%= t('Minimum points to redeem') %></label><input class="form-control" type="number" min="0" name="min_redeem_points" value="<%= b.min_redeem_points %>"></div>
+      </div>
+      <div><label class="form-label"><%= t('Points expire after (days, 0 = never)') %></label><input class="form-control" type="number" min="0" name="expiry_days" value="<%= b.expiry_days %>"></div>
+    </section>
+  </div>
+
+  <section class="panel panel-pad stack">
+    <div class="reward-type"><span class="tile-icon sand"><i data-lucide="bell-ring"></i></span><div><h2><%= t('Expiry reminders') %></h2><p><%= t('Email customers before their points expire.') %></p></div></div>
+    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="rem" name="reminder_enabled" <%= b.reminder_enabled ? 'checked' : '' %>><label class="form-check-label" for="rem"><%= t('Send expiry reminders') %></label></div>
+    <div class="grid-3">
+      <div><label class="form-label"><%= t('Days before expiry') %></label><input class="form-control" type="number" min="1" name="reminder_days_before" value="<%= b.reminder_days_before %>"></div>
+      <div style="grid-column: span 2"><label class="form-label"><%= t('Reminder subject') %></label><input class="form-control" name="reminder_subject" value="<%= b.reminder_subject || '' %>" placeholder="Your {points} points at {business} expire soon"></div>
+    </div>
+    <div><label class="form-label"><%= t('Reminder message') %></label><textarea class="form-control" name="reminder_message" placeholder="Hi {name}, you have {points} points at {business} that expire on {date}. Visit us before then!"><%= b.reminder_message || '' %></textarea>
+      <p class="form-text"><%= t('You can use {name}, {business}, {points} and {date}.') %></p></div>
+  </section>
+
+  <div><button class="button primary"><i data-lucide="save"></i> <%= t('Save changes') %></button></div>
+</form>
+<%- include('../partials/ws-end') %>

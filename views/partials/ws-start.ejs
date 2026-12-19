@@ -1,0 +1,59 @@
+<%
+  const base = '/b/' + business.slug;
+  const links = [
+    { group: 'Workspace' },
+    { href: base, icon: 'layout-grid', label: 'Overview', exact: true },
+    { href: base + '/sales/new', icon: 'qr-code', label: 'New sale', match: base + '/sales' },
+    { href: base + '/redeem', icon: 'badge-percent', label: 'Redeem rewards' },
+    { href: base + '/stats', icon: 'bar-chart-3', label: 'Statistics' },
+    { group: 'Manage' },
+    { href: base + '/products', icon: 'package', label: 'Products' },
+    { href: base + '/customers', icon: 'users', label: 'Customers' },
+    { href: base + '/location', icon: 'map-pin', label: 'Store listing' },
+    { href: base + '/rewards', icon: 'puzzle', label: 'Reward modules' },
+    { href: base + '/coupons', icon: 'ticket-percent', label: 'Coupons', min: 'manager' },
+    { group: 'Grow' },
+    { href: base + '/promo-materials', icon: 'qr-code', label: 'Promo materials' },
+    { href: base + '/marketing', icon: 'megaphone', label: 'Marketing', min: 'manager' },
+    { href: base + '/settings', icon: 'settings', label: 'Settings', min: 'manager' },
+    { href: base + '/team', icon: 'user-cog', label: 'Team', min: 'owner' },
+  ];
+  const isActive = (l) => l.exact ? path === l.href : path.startsWith(l.match || l.href);
+  const roleLabel = { owner: 'Business owner', manager: 'Manager', staff: 'Staff' }[role];
+%>
+<%- include('head') %>
+<body>
+<div class="workspace">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="<%= base %>"><span class="brand-icon"><i data-lucide="sparkles"></i></span>Perkline<span class="brand-period">.</span></a>
+    <a class="business-switch" href="/workspaces">
+      <span class="business-avatar"><%= business.name.charAt(0).toUpperCase() %></span>
+      <span class="business-label"><strong><%= business.name %></strong><small><%= t('Switch business') %></small></span>
+      <i data-lucide="chevrons-up-down"></i>
+    </a>
+    <nav aria-label="Business navigation">
+      <% links.forEach(function (l) { if (l.group) { %>
+        <p class="nav-group"><%= t(l.group) %></p>
+      <% } else if (!l.min || can(l.min)) { %>
+        <a href="<%= l.href %>" class="<%= isActive(l) ? 'active' : '' %>"><i data-lucide="<%= l.icon %>"></i><%= t(l.label) %></a>
+      <% } }) %>
+    </nav>
+    <div class="sidebar-bottom">
+      <a class="wallet-link" href="/wallet"><i data-lucide="wallet"></i> <%= t('Customer wallet') %></a>
+      <% if (user.is_admin) { %><a class="wallet-link" href="/admin"><i data-lucide="shield"></i> <%= t('Perkline admin') %></a><% } %>
+      <div class="staff-profile">
+        <span class="staff-avatar"><%= (user.name || user.email).charAt(0).toUpperCase() %></span>
+        <span><strong title="<%= user.email %>"><%= user.name || user.email.split('@')[0] %></strong><small><%= t(roleLabel) %></small></span>
+        <form method="post" action="/logout"><button class="icon-button" aria-label="<%= t('Sign out') %>" title="<%= t('Sign out') %>"><i data-lucide="log-out"></i></button></form>
+      </div>
+    </div>
+  </aside>
+  <div class="workspace-main">
+    <header class="topbar">
+      <button class="icon-button mobile-menu" aria-label="<%= t('Open navigation') %>" aria-expanded="false"><i data-lucide="menu"></i></button>
+      <div class="breadcrumb"><span><%= business.name %></span><i data-lucide="chevron-right"></i><strong><%= t(title) %></strong></div>
+      <span class="lang-switch"><a href="/lang/en" class="<%= lang==='en'?'on':'' %>">EN</a><a href="/lang/tr" class="<%= lang==='tr'?'on':'' %>">TR</a></span>
+      <a href="<%= base %>/sales/new" class="top-action"><i data-lucide="plus"></i> <span class="install-name"><%= t('New sale') %></span></a>
+    </header>
+    <main class="content" id="main">
+      <%- include('flash') %>

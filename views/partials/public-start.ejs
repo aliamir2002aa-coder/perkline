@@ -1,0 +1,19 @@
+<%- include('head') %>
+<body class="public">
+<header class="public-header">
+  <a class="brand" href="/"><span class="brand-icon"><i data-lucide="sparkles"></i></span>Perkline<span class="brand-period">.</span></a>
+  <nav aria-label="Main navigation">
+    <a href="/stores"><%= t('Explore stores') %></a>
+    <% if (user) { %>
+      <a href="/workspaces"><%= t('Businesses') %></a>
+      <a href="/wallet"><%= t('My rewards') %></a>
+      <% if (user.is_admin) { %><a href="/admin"><%= t('Admin') %></a><% } %>
+      <form method="post" action="/logout"><button class="text-button"><%= t('Sign out') %></button></form>
+    <% } else { %>
+      <a href="/login"><%= t('Sign in') %></a>
+    <% } %>
+    <span class="lang-switch"><a href="/lang/en" class="<%= lang==='en'?'on':'' %>">EN</a><a href="/lang/tr" class="<%= lang==='tr'?'on':'' %>">TR</a></span>
+    <a class="button outline install-action" href="#" data-install data-install-help="<%= lang==='tr' ? 'Tarayıcı menüsünü açın ve \'Ana ekrana ekle\'yi seçin.' : 'Open your browser menu and choose \'Add to Home Screen\'.' %>"><i data-lucide="download"></i><span><%= t('Install') %><span class="install-name"> Perkline</span></span></a>
+  </nav>
+</header>
+<main class="public-content" id="main">

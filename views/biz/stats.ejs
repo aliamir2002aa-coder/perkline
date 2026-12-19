@@ -1,0 +1,46 @@
+<%- include('../partials/ws-start') %>
+<% const base = '/b/' + business.slug; const maxV = Math.max(1, ...series.map(d => d.visits)); const maxR = Math.max(1, ...series.map(d => Number(d.revenue))); const avg = s.visits ? Number(s.revenue) / s.visits : 0; %>
+<section class="heading">
+  <div><h1><%= t('Statistics') %></h1><p><%= t('How your loyalty program is performing.') %></p></div>
+  <div class="period-tabs">
+    <% [7,30,90,365].forEach(function (d) { %><a href="?days=<%= d %>" class="<%= days === d ? 'on' : '' %>"><%= t('Last ' + d + ' days') %></a><% }) %>
+  </div>
+</section>
+
+<div class="metrics">
+  <div class="metric panel static"><span class="tile-icon mint"><i data-lucide="footprints"></i></span><p><%= t('Visits') %></p><strong><%= s.visits %></strong></div>
+  <div class="metric panel static"><span class="tile-icon violet"><i data-lucide="banknote"></i></span><p><%= t('Amount paid') %></p><strong style="font-size:1.5rem"><%= money(s.revenue) %></strong></div>
+  <div class="metric panel static"><span class="tile-icon sand"><i data-lucide="user-plus"></i></span><p><%= t('New customers') %></p><strong><%= s.new_customers %></strong></div>
+  <div class="metric panel static"><span class="tile-icon blue"><i data-lucide="repeat"></i></span><p><%= t('Returning customers') %></p><strong><%= s.returning %></strong></div>
+</div>
+<div class="metrics">
+  <div class="metric panel static"><span class="tile-icon violet"><i data-lucide="shopping-basket"></i></span><p><%= t('Average basket') %></p><strong style="font-size:1.5rem"><%= money(avg) %></strong></div>
+  <div class="metric panel static"><span class="tile-icon sand"><i data-lucide="badge-percent"></i></span><p><%= t('Discounts given') %></p><strong style="font-size:1.5rem"><%= money(s.discounts) %></strong></div>
+  <div class="metric panel static"><span class="tile-icon mint"><i data-lucide="gift"></i></span><p><%= t('Points awarded') %></p><strong><%= s.awarded %></strong></div>
+  <div class="metric panel static"><span class="tile-icon blue"><i data-lucide="check-check"></i></span><p><%= t('Points redeemed') %></p><strong><%= s.redeemed %></strong></div>
+</div>
+
+<div class="grid-2 mb-section">
+  <section class="panel panel-pad">
+    <div class="panel-heading"><h2><%= t('Visits per day') %></h2></div>
+    <div class="bar-chart"><% series.forEach(function (d) { %><div class="col" style="height:<%= Math.max(2, d.visits / maxV * 100) %>%" title="<%= fmtDate(d.day + 'T12:00:00') %>: <%= d.visits %>"></div><% }) %></div>
+    <div class="chart-axis"><span><%= fmtDate(series[0].day + 'T12:00:00') %></span><span><%= fmtDate(series[series.length-1].day + 'T12:00:00') %></span></div>
+  </section>
+  <section class="panel panel-pad">
+    <div class="panel-heading"><h2><%= t('Revenue per day') %></h2></div>
+    <div class="bar-chart"><% series.forEach(function (d) { %><div class="col" style="height:<%= Math.max(2, Number(d.revenue) / maxR * 100) %>%;background:#d7ecdf" title="<%= fmtDate(d.day + 'T12:00:00') %>: <%= money(d.revenue) %>"></div><% }) %></div>
+    <div class="chart-axis"><span><%= fmtDate(series[0].day + 'T12:00:00') %></span><span><%= fmtDate(series[series.length-1].day + 'T12:00:00') %></span></div>
+  </section>
+</div>
+
+<section class="panel activity-panel">
+  <div class="panel-heading"><h2><%= t('Top customers') %></h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th><%= t('Customer') %></th><th><%= t('Visits') %></th><th><%= t('Total spent') %></th></tr></thead>
+    <tbody>
+      <% top.forEach(function (c) { %><tr><td><%= c.name ? c.name + ' · ' : '' %><%= c.email %></td><td><%= c.visits %></td><td><%= money(c.total_spent) %></td></tr><% }) %>
+      <% if (!top.length) { %><tr><td colspan="3" class="muted"><%= t('No customers yet.') %></td></tr><% } %>
+    </tbody>
+  </table></div>
+</section>
+<%- include('../partials/ws-end') %>

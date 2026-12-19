@@ -1,0 +1,14 @@
+<%- include('partials/public-start') %>
+<section class="public-wide">
+  <div class="heading"><div><h1><%= t('Redeem rewards') %></h1></div></div>
+  <section class="panel section">
+    <% memberships.forEach(function (b) { %>
+      <a class="quick-row" href="/b/<%= b.slug %>/redeem?q=<%= code %>">
+        <span class="tile-icon violet"><i data-lucide="badge-percent"></i></span>
+        <span><strong><%= b.name %></strong></span>
+        <span class="quick-arrow"><i data-lucide="chevron-right"></i></span>
+      </a>
+    <% }) %>
+  </section>
+</section>
+<%- include('partials/public-end') %>

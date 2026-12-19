@@ -1,0 +1,20 @@
+<%- include('partials/public-start') %>
+<section class="public-wide">
+  <div class="heading">
+    <div><h1><%= t('Your businesses') %></h1></div>
+    <a class="button outline" href="/wallet"><i data-lucide="wallet"></i> <%= t('My rewards') %></a>
+  </div>
+  <section class="panel section">
+    <% list.forEach(function (b) { %>
+      <a class="quick-row" href="/b/<%= b.slug %>">
+        <span class="tile-icon mint"><i data-lucide="store"></i></span>
+        <span><strong><%= b.name %></strong><small><%= t(b.role) %></small></span>
+        <span class="quick-arrow"><i data-lucide="chevron-right"></i></span>
+      </a>
+    <% }) %>
+    <% if (!list.length) { %>
+      <div class="empty"><i data-lucide="store"></i><p><strong><%= t("You don't manage any business yet.") %></strong><br><%= t('Ask a Perkline admin to add you, or open your rewards wallet.') %></p></div>
+    <% } %>
+  </section>
+</section>
+<%- include('partials/public-end') %>

@@ -1,0 +1,49 @@
+<%- include('partials/public-start') %>
+<div class="center-wrap">
+  <section class="panel center-card">
+    <% if (done) { %>
+      <div class="success-icon"><i data-lucide="check"></i></div>
+      <h1><%= t("You're in!") %></h1>
+      <p class="lead-text"><%= t('Welcome to {business}. Show your QR card at the counter to earn and use points.', { business: business.name }) %></p>
+      <% gifts.forEach(function (g) { %>
+        <div class="coupon"><i data-lucide="gift"></i><div><strong><%= t('Welcome gift') %></strong><small><%= g.type === 'points' ? ('+' + g.value + ' ' + t('points')) : g.coupon.title %></small></div></div>
+      <% }) %>
+      <% if (user) { %>
+        <a class="button primary full mt-2" href="/wallet"><%= t('View my rewards') %></a>
+      <% } else { %>
+        <% if (autoSent) { %>
+          <div class="alert-ok mt-3 mb-2"><i data-lucide="mail-check"></i><span><%= t('We also sent a sign-in link to {email} so you can open your wallet anytime.', { email: emailAddr }) %></span></div>
+          <% if (devLink) { %><div class="alert-info"><span><a href="<%= devLink %>" id="dev-link"><%= devLink %></a></span></div><% } %>
+        <% } %>
+        <form method="post" action="/send-link" class="mt-3">
+          <input type="hidden" name="email" value="<%= emailAddr %>">
+          <button class="button primary full"><i data-lucide="mail"></i> <%= t('Email me a sign-in link') %></button>
+        </form>
+      <% } %>
+    <% } else { %>
+      <span class="badge-soft violet mb-2"><%= business.name %></span>
+      <h1><%= t('Join the rewards program') %></h1>
+      <p class="lead-text"><%= t('Sign up with your email to start earning points and rewards.') %></p>
+      <% if (error) { %><div class="alert-err"><%= error %></div><% } %>
+      <form method="post" action="/join/<%= business.slug %>" class="stack">
+        <div>
+          <label class="form-label"><%= t('Email address') %></label>
+          <input class="form-control" type="email" name="email" value="<%= emailAddr %>" required placeholder="you@example.com">
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="form-label"><%= t('Your name') %> <span class="muted tiny">(<%= t('optional') %>)</span></label>
+            <input class="form-control" name="name" maxlength="80">
+          </div>
+          <div>
+            <label class="form-label"><%= t('Birthday') %> <span class="muted tiny">(<%= t('optional') %>)</span></label>
+            <input class="form-control" type="date" name="birthday">
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" name="marketing" checked> <%= t('Send me news and offers from {business}', { business: business.name }) %></label>
+        <button class="button primary full"><%= t('Join now') %></button>
+      </form>
+    <% } %>
+  </section>
+</div>
+<%- include('partials/public-end') %>
