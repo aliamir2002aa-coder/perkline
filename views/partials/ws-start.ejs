@@ -25,7 +25,7 @@
 <body>
 <div class="workspace">
   <aside class="sidebar" id="sidebar">
-    <a class="brand" href="<%= base %>"><span class="brand-icon"><i data-lucide="sparkles"></i></span>Perkline<span class="brand-period">.</span></a>
+    <a class="brand" dir="ltr" href="<%= base %>"><span class="brand-icon"><i data-lucide="sparkles"></i></span>Perkline<span class="brand-period">.</span></a>
     <a class="business-switch" href="/workspaces">
       <span class="business-avatar"><%= business.name.charAt(0).toUpperCase() %></span>
       <span class="business-label"><strong><%= business.name %></strong><small><%= t('Switch business') %></small></span>
@@ -52,7 +52,7 @@
     <header class="topbar">
       <button class="icon-button mobile-menu" aria-label="<%= t('Open navigation') %>" aria-expanded="false"><i data-lucide="menu"></i></button>
       <div class="breadcrumb"><span><%= business.name %></span><i data-lucide="chevron-right"></i><strong><%= t(title) %></strong></div>
-      <span class="lang-switch"><a href="/lang/en" class="<%= lang==='en'?'on':'' %>">EN</a><a href="/lang/tr" class="<%= lang==='tr'?'on':'' %>">TR</a></span>
+      <span class="lang-switch" dir="ltr"><a href="/lang/en" class="<%= lang==='en'?'on':'' %>">EN</a><a href="/lang/tr" class="<%= lang==='tr'?'on':'' %>">TR</a><a href="/lang/ar" class="<%= lang==='ar'?'on':'' %>">AR</a></span>
       <a href="<%= base %>/sales/new" class="top-action"><i data-lucide="plus"></i> <span class="install-name"><%= t('New sale') %></span></a>
     </header>
     <main class="content" id="main">

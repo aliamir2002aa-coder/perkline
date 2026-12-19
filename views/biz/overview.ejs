@@ -1,5 +1,5 @@
 <%- include('../partials/ws-start') %>
-<% const base = '/b/' + business.slug; const dayNames = lang === 'tr' ? ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; const maxP = Math.max(1, ...days.map(d => d.points)); %>
+<% const base = '/b/' + business.slug; const dayNames = lang === 'ar' ? ['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'] : lang === 'tr' ? ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; const maxP = Math.max(1, ...days.map(d => d.points)); %>
 <section class="heading">
   <div>
     <h1><%= t('Loyalty overview') %></h1>

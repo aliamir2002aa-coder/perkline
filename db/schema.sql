@@ -172,3 +172,9 @@ ALTER TABLE businesses ADD COLUMN IF NOT EXISTS hours TEXT;
 ALTER TABLE businesses ADD COLUMN IF NOT EXISTS map_url TEXT;
 ALTER TABLE businesses ADD COLUMN IF NOT EXISTS website TEXT;
 ALTER TABLE businesses ADD COLUMN IF NOT EXISTS is_listed BOOLEAN DEFAULT FALSE;
+
+-- Platform settings (e.g. HTTPS email configuration for Render free tier)
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT
+);

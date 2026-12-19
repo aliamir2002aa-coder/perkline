@@ -10,6 +10,7 @@ const router = express.Router();
 router.use("/admin", auth.requireAdmin);
 
 const BACKUP_TABLES = [
+  "settings",
   "users",
   "businesses",
   "memberships",
@@ -38,7 +39,35 @@ router.get("/admin", async (req, res) => {
      FROM businesses b ORDER BY b.created_at DESC`
   );
   const users = await db.query("SELECT * FROM users ORDER BY created_at DESC LIMIT 200");
-  res.render("admin", { title: "Admin", totals, businesses, users, currencies: CURRENCIES });
+  const emailSettings = await email.getSettings();
+  res.render("admin", { title: "Admin", totals, businesses, users, currencies: CURRENCIES, emailSettings });
+});
+
+router.post("/admin/email", async (req, res) => {
+  const pairs = [
+    ["gmail_webhook_url", String(req.body.gmail_webhook_url || "").trim()],
+    ["gmail_webhook_secret", String(req.body.gmail_webhook_secret || "").trim()],
+    ["brevo_api_key", String(req.body.brevo_api_key || "").trim()],
+    ["mail_from", String(req.body.mail_from || "").trim()],
+  ];
+  for (const [k, v] of pairs) {
+    if (v) await db.query("INSERT INTO settings (key, value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [k, v]);
+    else await db.query("DELETE FROM settings WHERE key=$1", [k]);
+  }
+  email.clearSettingsCache();
+  if (req.body._test === "1") {
+    const r = await email.send({
+      to: req.user.email,
+      subject: "Perkline HTTPS Email Test",
+      title: "HTTPS Email Works!",
+      body: "Your Perkline app on Render is now sending emails over HTTPS (Port 443).",
+      button: "Open Admin",
+      url: `${process.env.APP_URL}/admin`,
+    });
+    if (!r.sent) return res.redirect(`/admin?err=${encodeURIComponent(r.error || "Email failed")}`);
+    return res.redirect("/admin?ok=Test+email+sent!");
+  }
+  res.redirect("/admin?ok=Saved.");
 });
 
 async function uniqueSlug(baseName) {

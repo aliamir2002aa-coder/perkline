@@ -26,13 +26,17 @@ app.use(auth.loadUser);
 // Shared helpers for every view
 app.use((req, res, next) => {
   let lang = req.cookies.lang || (req.user && req.user.lang);
-  if (!lang) lang = /^tr\b/i.test(req.headers["accept-language"] || "") ? "tr" : "en";
+  if (!lang) {
+    const al = req.headers["accept-language"] || "";
+    lang = /^ar\b/i.test(al) ? "ar" : /^tr\b/i.test(al) ? "tr" : "en";
+  }
   if (!LANGS.includes(lang)) lang = "en";
   req.lang = lang;
   const t = translator(lang);
   Object.assign(res.locals, {
     t,
     lang,
+    dir: lang === "ar" ? "rtl" : "ltr",
     user: req.user,
     path: req.path,
     appUrl: APP_URL,

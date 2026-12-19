@@ -120,7 +120,7 @@
     var sumBox = document.getElementById('checkout-summary'), sumBill = document.getElementById('sum-bill'), sumDisc = document.getElementById('sum-disc'), sumFinal = document.getElementById('sum-final');
     var pv = <%= Number(business.point_value) %>;
     var maxPts = ptsInput ? (parseInt(ptsInput.dataset.max, 10) || 0) : 0;
-    var fmt = new Intl.NumberFormat('<%= lang === "tr" ? "tr-TR" : "en-US" %>', { style: 'currency', currency: '<%= business.currency %>' });
+    var fmt = new Intl.NumberFormat('<%= lang === "ar" ? "ar" : lang === "tr" ? "tr-TR" : "en-US" %>', { style: 'currency', currency: '<%= business.currency %>' });
 
     function syncFields(capPointsToBill) {
       var bill = parseFloat(billInput.value) || 0;

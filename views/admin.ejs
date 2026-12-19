@@ -49,6 +49,55 @@
 
   <section class="panel panel-pad mb-section">
     <div class="panel-heading">
+      <h2><%= t('Email delivery (HTTPS for Render Free)') %></h2>
+      <p><%= t("Render's Free Plan blocks SMTP ports 465/587. Connect your Gmail via a free 1-minute Google Apps Script Web App (HTTPS port 443) or a free Brevo API key.") %></p>
+    </div>
+    <%
+      const scriptCode =
+`function doPost(e) {
+  var d = JSON.parse(e.postData.contents);
+  if (d.secret !== "${emailSettings.gmailWebhookSecret}") return ContentService.createTextOutput('{"ok":false}');
+  GmailApp.sendEmail(d.to, d.subject, d.text || "", { htmlBody: d.html, name: d.name || "Perkline" });
+  return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);
+}`;
+    %>
+    <details class="mb-3">
+      <summary style="cursor:pointer;font-weight:700;color:var(--violet-dark)"><%= t('Show 1-minute Gmail HTTPS Script instructions') %></summary>
+      <div class="mt-2 stack">
+        <ol class="muted" style="font-size:.9rem;padding-inline-start:20px;margin:0">
+          <li><%= t('Open script.google.com → New project → paste the script below.') %></li>
+          <li><%= t('Click Deploy → New deployment → type: Web app → Execute as: Me → Who has access: Anyone → Deploy.') %></li>
+          <li><%= t('Copy the Web App URL (ends with /exec) and paste it below.') %></li>
+        </ol>
+        <pre dir="ltr" style="background:#282045;color:#f2edff;padding:12px;border-radius:11px;font-size:.8rem;margin:0;overflow-x:auto"><%= scriptCode %></pre>
+        <div><button type="button" class="button outline small" data-copy="<%= scriptCode %>" data-copied="<%= t('Copied!') %>"><i data-lucide="copy"></i> <%= t('Copy script') %></button></div>
+      </div>
+    </details>
+    <form method="post" action="/admin/email" class="stack">
+      <input type="hidden" name="gmail_webhook_secret" value="<%= emailSettings.gmailWebhookSecret %>">
+      <div class="grid-2">
+        <div>
+          <label class="form-label"><%= t('Gmail Apps Script Web App URL (recommended)') %></label>
+          <input class="form-control" dir="ltr" name="gmail_webhook_url" value="<%= emailSettings.gmailWebhookUrl %>" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <div>
+          <label class="form-label"><%= t('Or Brevo API key (optional, 300/day free)') %></label>
+          <input class="form-control" dir="ltr" type="password" name="brevo_api_key" value="<%= emailSettings.brevoApiKey %>" placeholder="xkeysib-...">
+        </div>
+      </div>
+      <div>
+        <label class="form-label"><%= t('Sender email (for Brevo)') %></label>
+        <input class="form-control" dir="ltr" type="email" name="mail_from" value="<%= emailSettings.mailFrom %>" placeholder="you@gmail.com">
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="button primary" type="submit"><i data-lucide="save"></i> <%= t('Save') %></button>
+        <button class="button outline" type="submit" name="_test" value="1"><i data-lucide="send"></i> <%= t('Save & send test email') %></button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel panel-pad mb-section">
+    <div class="panel-heading">
       <h2><%= t('Database backup & restore') %></h2>
       <p><%= t('Download a full JSON backup anytime, or restore from a backup file.') %></p>
     </div>

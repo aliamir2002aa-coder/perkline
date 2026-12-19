@@ -676,3 +676,61 @@ textarea.form-control { min-height: 110px; }
 .store-meta { display: grid; gap: 6px; color: var(--subtle); font-size: .88rem; }
 .store-meta div { display: flex; align-items: center; gap: 8px; }
 .store-meta svg.lucide { width: 15px; height: 15px; color: var(--violet); }
+
+
+/* =========================================================
+   Arabic / Right-to-Left (RTL) layout adjustments
+   ========================================================= */
+html[dir="rtl"] body {
+  font-family: "Segoe UI", Tahoma, Inter, system-ui, sans-serif;
+}
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3 {
+  letter-spacing: 0;
+}
+html[dir="rtl"] .sidebar {
+  border-right: 0;
+  border-left: 1px solid var(--line);
+}
+html[dir="rtl"] .breadcrumb {
+  margin: 0 0 0 auto;
+}
+html[dir="rtl"] .breadcrumb svg.lucide,
+html[dir="rtl"] .quick-arrow svg.lucide {
+  transform: scaleX(-1);
+}
+html[dir="rtl"] th {
+  text-align: right;
+}
+html[dir="rtl"] th:first-child {
+  border-radius: 0 9px 9px 0;
+}
+html[dir="rtl"] th:last-child {
+  border-radius: 9px 0 0 9px;
+}
+html[dir="rtl"] .coupon .code,
+html[dir="rtl"] .ms-auto {
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
+html[dir="rtl"] .form-check {
+  padding-left: 0;
+  padding-right: 1.75em;
+}
+html[dir="rtl"] .form-check .form-check-input {
+  float: right;
+  margin-left: 0;
+  margin-right: -1.75em;
+}
+html[dir="rtl"] .form-switch {
+  padding-right: 2.75em;
+}
+html[dir="rtl"] .form-switch .form-check-input {
+  margin-right: -2.75em;
+}
+@media (max-width: 830px) {
+  html[dir="rtl"] .sidebar.open {
+    inset: 0 0 0 auto;
+  }
+}

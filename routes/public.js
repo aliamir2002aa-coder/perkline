@@ -27,7 +27,7 @@ async function sendLoginLink(req, emailAddr, nextUrl) {
   });
   // Only show the link on screen when email is not configured AND the owner allowed it (for testing).
   const showLink = !result.sent && (process.env.NODE_ENV !== "production" || process.env.SHOW_LOGIN_LINKS === "true");
-  return { sent: result.sent, devLink: showLink ? url : null };
+  return { sent: result.sent, mailError: result.sent ? null : (result.error || "NOT_CONFIGURED"), devLink: showLink ? url : null };
 }
 
 router.get("/", async (req, res) => {
@@ -45,15 +45,15 @@ router.get("/account", async (req, res) => {
 // ---------- Sign in ----------
 router.get("/login", (req, res) => {
   if (req.user) return res.redirect(safeNext(req.query.next));
-  res.render("login", { title: "Sign in", next: safeNext(req.query.next), email: req.query.email || req.cookies.pl_email || "", sentTo: null, devLink: null, error: null });
+  res.render("login", { title: "Sign in", next: safeNext(req.query.next), email: req.query.email || req.cookies.pl_email || "", sentTo: null, devLink: null, mailError: null, error: null });
 });
 
 router.post("/login", async (req, res) => {
   const addr = normEmail(req.body.email);
   const next = safeNext(req.body.next);
-  if (!isEmail(addr)) return res.render("login", { title: "Sign in", next, email: addr, sentTo: null, devLink: null, error: res.locals.t("Please enter a valid email address.") });
-  const { devLink } = await sendLoginLink(req, addr, next);
-  res.render("login", { title: "Sign in", next, email: addr, sentTo: addr, devLink, error: null });
+  if (!isEmail(addr)) return res.render("login", { title: "Sign in", next, email: addr, sentTo: null, devLink: null, mailError: null, error: res.locals.t("Please enter a valid email address.") });
+  const { devLink, mailError } = await sendLoginLink(req, addr, next);
+  res.render("login", { title: "Sign in", next, email: addr, sentTo: addr, devLink, mailError, error: null });
 });
 
 router.get("/auth/:token", async (req, res) => {
@@ -129,8 +129,8 @@ router.post("/claim/:token", async (req, res) => {
 router.post("/send-link", async (req, res) => {
   const addr = normEmail(req.body.email);
   if (!isEmail(addr)) return res.redirect("/login");
-  const { devLink } = await sendLoginLink(req, addr, "/wallet");
-  res.render("login", { title: "Sign in", next: "/wallet", email: addr, sentTo: addr, devLink, error: null });
+  const { devLink, mailError } = await sendLoginLink(req, addr, "/wallet");
+  res.render("login", { title: "Sign in", next: "/wallet", email: addr, sentTo: addr, devLink, mailError, error: null });
 });
 
 // ---------- Quick registration QR ----------
