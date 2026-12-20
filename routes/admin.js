@@ -5,7 +5,8 @@ const auth = require("../lib/auth");
 const email = require("../lib/email");
 const loyalty = require("../lib/loyalty");
 const security = require("../lib/security");
-const { slugify, isEmail, normEmail, CURRENCIES, int } = require("../lib/util");
+const { getLandingSettings, sanitizeDigits } = require("../lib/landing");
+const { slugify, isEmail, normEmail, CURRENCIES, int, num } = require("../lib/util");
 
 const router = express.Router();
 router.use("/admin", auth.requireAdmin);
@@ -46,13 +47,31 @@ router.get("/admin", async (req, res) => {
      FROM users u ORDER BY u.created_at DESC LIMIT 200`
   );
   const emailSettings = await email.getSettings();
+  const landing = await getLandingSettings();
   let securityEvents = [];
   try {
     securityEvents = await db.query("SELECT * FROM security_events ORDER BY created_at DESC LIMIT 20");
   } catch {
     securityEvents = [];
   }
-  res.render("admin", { title: "Admin", totals, businesses, users, currencies: CURRENCIES, emailSettings, securityEvents });
+  res.render("admin", { title: "Admin", totals, businesses, users, currencies: CURRENCIES, emailSettings, landing, securityEvents });
+});
+
+router.post("/admin/landing", async (req, res) => {
+  const currency = CURRENCIES.includes(req.body.plan_currency) ? req.body.plan_currency : "TRY";
+  const pairs = [
+    ["whatsapp_number", sanitizeDigits(req.body.whatsapp_number)],
+    ["plan_monthly", String(Math.max(0, Math.min(1000000, num(req.body.plan_monthly, 499))))],
+    ["plan_yearly", String(Math.max(0, Math.min(10000000, num(req.body.plan_yearly, 4990))))],
+    ["plan_currency", currency],
+    ["plan_trial_days", String(Math.max(0, Math.min(365, int(req.body.plan_trial_days, 14))))],
+    ["contact_email", String(req.body.contact_email || "").trim().slice(0, 120)],
+  ];
+  for (const [k, v] of pairs) {
+    if (v !== "") await db.query("INSERT INTO settings (key, value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [k, v]);
+    else await db.query("DELETE FROM settings WHERE key=$1", [k]);
+  }
+  res.redirect("/admin?ok=Saved.");
 });
 
 router.post("/admin/assign-role", async (req, res) => {

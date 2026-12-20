@@ -7,6 +7,7 @@ const email = require("../lib/email");
 const loyalty = require("../lib/loyalty");
 const gwallet = require("../lib/gwallet");
 const security = require("../lib/security");
+const landingCfg = require("../lib/landing");
 const { isEmail, normEmail } = require("../lib/util");
 const { translator } = require("../lib/i18n");
 
@@ -42,7 +43,10 @@ async function sendLoginLink(req, emailAddr, nextUrl) {
 }
 
 router.get("/", async (req, res) => {
-  res.render("home", { title: "Loyalty that brings people back" });
+  const landing = await landingCfg.getLandingSettings();
+  const waMsg = res.locals.t("Hi! I'd like to activate Perkline for my business.");
+  const waUrl = landingCfg.whatsappUrl(landing, waMsg);
+  res.render("home", { title: "Loyalty that brings people back", landing, waUrl });
 });
 
 router.get("/account", async (req, res) => {

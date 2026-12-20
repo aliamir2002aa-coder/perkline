@@ -100,6 +100,38 @@
 
   <section class="panel panel-pad mb-section">
     <div class="panel-heading">
+      <h2><%= t('Landing page & pricing') %></h2>
+      <p><%= t('Control the WhatsApp button and Pro Plan price shown on the home page.') %></p>
+    </div>
+    <form method="post" action="/admin/landing" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label"><%= t('WhatsApp number') %></label>
+        <input class="form-control" dir="ltr" name="whatsapp_number" value="<%= landing.whatsappNumber %>" placeholder="905551234567">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label"><%= t('Monthly price') %></label>
+        <input class="form-control" dir="ltr" type="number" step="0.01" min="0" name="plan_monthly" value="<%= landing.planMonthly %>">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label"><%= t('Yearly price') %></label>
+        <input class="form-control" dir="ltr" type="number" step="0.01" min="0" name="plan_yearly" value="<%= landing.planYearly %>">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label"><%= t('Currency') %></label>
+        <select class="form-select" name="plan_currency"><% currencies.forEach(function (c) { %><option <%= landing.planCurrency === c ? 'selected' : '' %>><%= c %></option><% }) %></select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label"><%= t('Free trial days') %></label>
+        <input class="form-control" dir="ltr" type="number" min="0" max="365" name="plan_trial_days" value="<%= landing.planTrialDays %>">
+      </div>
+      <div class="col-md-1">
+        <button class="button primary full" title="<%= t('Save') %>"><i data-lucide="save"></i></button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel panel-pad mb-section">
+    <div class="panel-heading">
       <h2><%= t('Database backup & restore') %></h2>
       <p><%= t('Download a full JSON backup anytime, or restore from a backup file.') %></p>
     </div>

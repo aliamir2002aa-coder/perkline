@@ -1,19 +1,305 @@
 <%- include('partials/public-start') %>
-<section class="home-hero">
-  <div>
-    <h1><%= t('Loyalty that brings people back.') %></h1>
-    <p><%= t('Reward purchases, give customers a QR card, and turn points into discounts at checkout.') %></p>
-    <div class="actions">
-      <a class="button primary" href="<%= user ? '/account' : '/login' %>"><%= t('Open Perkline') %></a>
-      <a class="button outline" href="/stores"><i data-lucide="compass"></i> <%= t('Explore stores') %></a>
+<%
+  const ctaHref = waUrl || (user ? '/account' : '/login');
+  const ctaExt = Boolean(waUrl);
+  const yearlySavings = Math.max(0, Math.round((landing.planMonthly * 12 - landing.planYearly) * 100) / 100);
+%>
+
+<div class="lp-shell">
+  <!-- Quick anchor nav -->
+  <nav class="lp-subnav" aria-label="Page sections">
+    <a href="#how-it-works"><%= t('How it works') %></a>
+    <a href="#features"><%= t('Features') %></a>
+    <a href="#pricing"><%= t('Pricing') %></a>
+    <a href="#faq"><%= t('FAQ') %></a>
+  </nav>
+
+  <!-- 1. Hero with interactive fanned loyalty cards -->
+  <section class="lp-hero">
+    <div class="lp-hero-copy">
+      <span class="lp-pill"><i data-lucide="sparkles"></i> <%= t('No app download needed') %></span>
+      <h1>
+        <%= t('Loyalty that brings customers back.') %>
+        <span class="lp-accent"><%= t('Again and again.') %></span>
+      </h1>
+      <p class="lp-lead">
+        <%= t('Reward every visit with a digital QR card — points, stamps, cashback and coupons right on their phone.') %>
+      </p>
+      <div class="actions">
+        <a class="button primary lp-cta" href="<%= ctaHref %>" <%- ctaExt ? 'target="_blank" rel="noopener"' : '' %>>
+          <i data-lucide="<%= ctaExt ? 'message-circle' : 'sparkles' %>"></i>
+          <%= ctaExt ? t('Contact us on WhatsApp') : t('Open Perkline') %>
+        </a>
+        <% if (ctaExt) { %>
+          <a class="button outline lp-cta" href="<%= user ? '/account' : '/login' %>"><%= t('Open Perkline') %></a>
+        <% } %>
+        <a class="button outline lp-cta" href="/stores"><i data-lucide="compass"></i> <%= t('Explore stores') %></a>
+      </div>
+      <div class="lp-trust">
+        <span><i data-lucide="wallet"></i> <%= t('Google Wallet') %></span>
+        <span><i data-lucide="smartphone"></i> <%= t('Add to home screen') %></span>
+        <span><i data-lucide="globe"></i> EN · TR · AR</span>
+      </div>
     </div>
-  </div>
-  <div class="home-art" aria-hidden="true">
-    <div class="home-card" dir="ltr">
-      <span class="brand-icon"><i data-lucide="sparkles"></i></span>
-      <span>Perkline.</span>
-      <i data-lucide="qr-code"></i>
+
+    <div class="lp-hero-art">
+      <div class="lp-deck" data-card-deck aria-label="<%= t('Digital loyalty card preview') %>">
+        <button type="button" class="lp-card lp-card-a is-front" aria-label="Öztaş Barber Shop">
+          <div class="lp-card-top">
+            <span class="brand-icon"><i data-lucide="scissors"></i></span>
+            <span class="lp-card-tag"><%= t('Stamp card') %></span>
+          </div>
+          <div class="lp-card-mid">
+            <strong>Öztaş Barber Shop</strong>
+            <div class="lp-stamps" aria-hidden="true">
+              <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span>
+            </div>
+            <small><%= t('{n} of {total} stamps', { n: 4, total: 5 }) %></small>
+          </div>
+          <i class="lp-card-qr" data-lucide="qr-code"></i>
+        </button>
+
+        <button type="button" class="lp-card lp-card-b" aria-label="m gym">
+          <div class="lp-card-top">
+            <span class="brand-icon" style="background:rgba(255,255,255,.18)"><i data-lucide="dumbbell"></i></span>
+            <span class="lp-card-tag"><%= t('Points') %></span>
+          </div>
+          <div class="lp-card-mid">
+            <strong>m gym</strong>
+            <div class="lp-pts">150 <small><%= t('points') %></small></div>
+            <small><%= t('Worth {money}', { money: money(150, landing.planCurrency) }) %></small>
+          </div>
+          <i class="lp-card-qr" data-lucide="qr-code"></i>
+        </button>
+
+        <button type="button" class="lp-card lp-card-c" aria-label="Bloom Coffee">
+          <div class="lp-card-top">
+            <span class="brand-icon" style="background:rgba(255,255,255,.22)"><i data-lucide="coffee"></i></span>
+            <span class="lp-card-tag"><%= t('Cashback') %></span>
+          </div>
+          <div class="lp-card-mid">
+            <strong>Bloom Coffee</strong>
+            <div class="lp-pts">5% <small><%= t('Cashback') %></small></div>
+            <small><%= t('Free item') %> · 1 <%= t('points') %></small>
+          </div>
+          <i class="lp-card-qr" data-lucide="qr-code"></i>
+        </button>
+      </div>
+      <p class="lp-deck-hint muted tiny"><%= t('Tap a card to preview') %></p>
     </div>
-  </div>
-</section>
+  </section>
+
+  <!-- 2. 3-Step How It Works -->
+  <section class="lp-section" id="how-it-works">
+    <div class="lp-section-head">
+      <h2><%= t('How it works') %></h2>
+      <p><%= t('Three simple steps from first scan to loyal regular.') %></p>
+    </div>
+    <div class="lp-steps">
+      <article class="panel lp-step">
+        <span class="lp-step-num">01</span>
+        <h3><%= t('Scan') %></h3>
+        <p><%= t('Place your printable QR code at the counter. Customers scan it with their phone camera.') %></p>
+      </article>
+      <article class="panel lp-step">
+        <span class="lp-step-num">02</span>
+        <h3><%= t('Earn') %></h3>
+        <p><%= t('They enter their email once to claim points, stamps, or a welcome gift automatically.') %></p>
+      </article>
+      <article class="panel lp-step">
+        <span class="lp-step-num">03</span>
+        <h3><%= t('Return') %></h3>
+        <p><%= t('Customers show their wallet QR at checkout to turn points and coupons into instant discounts.') %></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3. 6 Feature Bento Cards -->
+  <section class="lp-section" id="features">
+    <div class="lp-section-head">
+      <h2><%= t('Everything you need') %> <span class="lp-accent"><%= t('to grow repeat visits.') %></span></h2>
+      <p><%= t('Set it up once and keep your focus on your customers.') %></p>
+    </div>
+    <div class="lp-bento">
+      <article class="panel lp-bento-card">
+        <div class="lp-mini lp-mini-center">
+          <div class="lp-chip-big">+25 <small><%= t('points') %></small></div>
+        </div>
+        <h3><%= t('QR Points & Instant Claim') %></h3>
+        <p><%= t('Create single-use QR codes per sale or award points by spend, per product, or modules only.') %></p>
+      </article>
+
+      <article class="panel lp-bento-card">
+        <div class="lp-mini">
+          <div class="lp-mini-row"><strong><%= t('Stamp card') %></strong><span class="badge-soft violet">4 / 6</span></div>
+          <div class="lp-mini-bar"><span style="width:67%"></span></div>
+          <div class="lp-mini-row mt-2"><span class="badge-soft sand"><%= t('Cashback') %> 5%</span><span class="badge-soft green"><%= t('Welcome gift') %></span></div>
+        </div>
+        <h3><%= t('Stamp Cards & Cashback') %></h3>
+        <p><%= t('Mix digital stamp cards, cashback percentages, spend rewards, and welcome bonuses.') %></p>
+      </article>
+
+      <article class="panel lp-bento-card">
+        <div class="lp-mini">
+          <div class="lp-mini-row"><span><%= t('Bill amount') %></span><strong><%= money(500, landing.planCurrency) %></strong></div>
+          <div class="lp-mini-row"><span style="color:#317760"><%= t('Discount') %></span><strong style="color:#317760">−<%= money(50, landing.planCurrency) %></strong></div>
+          <div class="lp-mini-divider"></div>
+          <div class="lp-mini-row"><span><%= t('Final amount to pay') %></span><strong style="color:var(--violet-dark)"><%= money(450, landing.planCurrency) %></strong></div>
+        </div>
+        <h3><%= t('Smart Checkout & Camera Scanner') %></h3>
+        <p><%= t('Scan a customer QR right inside the browser, deduct discounts, and reward the remaining bill.') %></p>
+      </article>
+
+      <article class="panel lp-bento-card">
+        <div class="lp-mini lp-mini-center">
+          <div class="coupon w-100 m-0">
+            <i data-lucide="cake"></i>
+            <div><strong><%= t('Birthday coupons') %></strong><small><%= t('{value} off', { value: '20%' }) %></small></div>
+            <span class="code">GIFT20</span>
+          </div>
+        </div>
+        <h3><%= t('Birthday & Holiday Coupons') %></h3>
+        <p><%= t('Send automatic birthday gifts and one-click holiday coupons to every customer.') %></p>
+      </article>
+
+      <article class="panel lp-bento-card">
+        <div class="lp-mini">
+          <div class="lp-notif">
+            <span class="brand-icon" style="width:28px;height:28px;border-radius:8px"><i data-lucide="bell-ring"></i></span>
+            <div><strong><%= t('Expiry reminders') %></strong><small><%= t('Your points expire soon — visit us to redeem!') %></small></div>
+          </div>
+        </div>
+        <h3><%= t('Marketing & Expiry Reminders') %></h3>
+        <p><%= t('Bring quiet customers back with targeted emails and automatic expiry reminders.') %></p>
+      </article>
+
+      <article class="panel lp-bento-card">
+        <div class="lp-mini">
+          <div class="lp-mini-bars" aria-hidden="true">
+            <span style="height:40%"></span><span style="height:65%"></span><span style="height:50%"></span><span style="height:85%"></span><span style="height:100%"></span>
+          </div>
+          <div class="lp-mini-row mt-2">
+            <span class="badge-soft violet"><%= t('owner') %></span>
+            <span class="badge-soft blue"><%= t('manager') %></span>
+            <span class="badge-soft green"><%= t('staff') %></span>
+          </div>
+        </div>
+        <h3><%= t('Live Statistics & Team Roles') %></h3>
+        <p><%= t('Track visits, revenue, new vs returning customers, and assign safe staff permissions.') %></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 4. Single-Plan Pricing Card (editable from /admin) -->
+  <section class="lp-section" id="pricing">
+    <div class="lp-pricing-wrap">
+      <div class="panel lp-price-card">
+        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+          <h2 class="m-0"><%= t('Pro Plan') %></h2>
+          <% if (landing.planTrialDays > 0) { %>
+            <span class="badge-soft green"><%= t('First {days} days free', { days: landing.planTrialDays }) %></span>
+          <% } %>
+        </div>
+        <div class="lp-price-amount">
+          <strong><%= money(landing.planMonthly, landing.planCurrency) %></strong>
+          <span>/ <%= t('month') %></span>
+        </div>
+        <% if (landing.planYearly > 0) { %>
+          <div class="lp-price-year">
+            <div>
+              <strong><%= money(landing.planYearly, landing.planCurrency) %></strong>
+              <span class="muted"> / <%= t('year') %></span>
+            </div>
+            <% if (yearlySavings > 0) { %>
+              <span class="badge-soft violet"><%= t('Save {money}', { money: money(yearlySavings, landing.planCurrency) }) %></span>
+            <% } %>
+          </div>
+        <% } %>
+        <a class="button primary full lp-cta mt-3" href="<%= ctaHref %>" <%- ctaExt ? 'target="_blank" rel="noopener"' : '' %>>
+          <i data-lucide="<%= ctaExt ? 'message-circle' : 'sparkles' %>"></i>
+          <%= landing.planTrialDays > 0 ? t('Start your free trial') : t('Contact us on WhatsApp') %>
+        </a>
+        <p class="muted tiny text-center mt-2 mb-0"><%= t('No credit card needed · Cancel anytime') %></p>
+      </div>
+
+      <div class="lp-included">
+        <h2><%= t('Everything included.') %></h2>
+        <p class="muted mb-3"><%= t('One simple plan with every loyalty tool ready on day one.') %></p>
+        <ul class="lp-checklist">
+          <li><i data-lucide="check-circle-2"></i><span><%= t('Unlimited customers & QR cards') %></span></li>
+          <li><i data-lucide="check-circle-2"></i><span><%= t('Camera QR scanner & smart checkout') %></span></li>
+          <li><i data-lucide="check-circle-2"></i><span><%= t('Stamp cards, cashback & spend rewards') %></span></li>
+          <li><i data-lucide="check-circle-2"></i><span><%= t('Birthday & holiday coupons') %></span></li>
+          <li><i data-lucide="check-circle-2"></i><span><%= t('Marketing & expiry reminders') %></span></li>
+          <li><i data-lucide="check-circle-2"></i><span><%= t('Live statistics & staff roles') %></span></li>
+          <li><i data-lucide="check-circle-2"></i><span><%= t('English, Turkish & Arabic (RTL)') %></span></li>
+          <li><i data-lucide="check-circle-2"></i><span><%= t('1-click full data backup') %></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Short FAQ Accordion -->
+  <section class="lp-section" id="faq">
+    <div class="lp-faq-grid">
+      <div>
+        <h2><%= t('Still have questions?') %></h2>
+        <p class="muted mt-2 mb-3"><%= t("We're happy to help you set up Perkline for your shop in minutes.") %></p>
+        <% if (waUrl) { %>
+          <a class="button outline" href="<%= waUrl %>" target="_blank" rel="noopener"><i data-lucide="message-circle"></i> <%= t('Chat on WhatsApp') %></a>
+        <% } else { %>
+          <a class="button outline" href="/login"><%= t('Sign in') %></a>
+        <% } %>
+      </div>
+      <div class="lp-faq-list">
+        <details class="lp-faq-item">
+          <summary><%= t('Do customers need to download an app?') %></summary>
+          <p><%= t('No. Customers scan your QR code with their phone camera, enter their email once, and save their card to Google Wallet or their home screen.') %></p>
+        </details>
+        <details class="lp-faq-item">
+          <summary><%= t('How do I activate my business?') %></summary>
+          <p><%= t('Message us on WhatsApp with your shop name and email. We create your private control panel so only you and your staff can access it.') %></p>
+        </details>
+        <details class="lp-faq-item">
+          <summary><%= t('Can I use stamps instead of points?') %></summary>
+          <p><%= t('Yes. Choose points per product, points per spend, or modules-only mode to run stamp cards, cashback, or spend rewards alone.') %></p>
+        </details>
+        <details class="lp-faq-item">
+          <summary><%= t('Can I add my cashiers or staff safely?') %></summary>
+          <p><%= t('Yes. Staff accounts can only create sales and redeem rewards — they cannot view settings, marketing, or change team roles.') %></p>
+        </details>
+        <details class="lp-faq-item">
+          <summary><%= t('Which languages and currencies are supported?') %></summary>
+          <p><%= t('Perkline supports English, Turkish, and Arabic (with full right-to-left layout), plus TRY, USD, EUR, GBP, SAR, AED, EGP, and more.') %></p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Clean Footer -->
+  <footer class="lp-footer">
+    <div class="lp-footer-top">
+      <div>
+        <a class="brand" dir="ltr" href="/"><span class="brand-icon"><i data-lucide="sparkles"></i></span>Perkline<span class="brand-period">.</span></a>
+        <p class="muted mt-2 mb-0"><%= t('Loyalty that brings people back.') %></p>
+      </div>
+      <div class="lp-footer-links">
+        <a href="#how-it-works"><%= t('How it works') %></a>
+        <a href="#features"><%= t('Features') %></a>
+        <a href="#pricing"><%= t('Pricing') %></a>
+        <a href="#faq"><%= t('FAQ') %></a>
+        <a href="/stores"><%= t('Explore stores') %></a>
+        <a href="<%= user ? '/account' : '/login' %>"><%= t('Sign in') %></a>
+      </div>
+    </div>
+    <div class="lp-footer-bottom">
+      <span class="muted tiny">© 2026 Perkline</span>
+      <div class="d-flex gap-3 flex-wrap">
+        <% if (waUrl) { %><a class="tiny" href="<%= waUrl %>" target="_blank" rel="noopener">WhatsApp</a><% } %>
+        <% if (landing.contactEmail) { %><a class="tiny" href="mailto:<%= landing.contactEmail %>"><%= landing.contactEmail %></a><% } %>
+      </div>
+    </div>
+  </footer>
+</div>
+
 <%- include('partials/public-end') %>

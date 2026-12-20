@@ -41,6 +41,16 @@ document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll("[data-auto-submit]").forEach(function (el) {
     el.addEventListener("change", function () { if (el.form) el.form.submit(); });
   });
+
+  document.querySelectorAll("[data-card-deck]").forEach(function (deck) {
+    var cards = deck.querySelectorAll(".lp-card");
+    cards.forEach(function (card) {
+      card.addEventListener("click", function () {
+        cards.forEach(function (c) { c.classList.remove("is-front"); });
+        card.classList.add("is-front");
+      });
+    });
+  });
 });
 
 // PWA install button
