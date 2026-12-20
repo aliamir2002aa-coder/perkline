@@ -4,6 +4,7 @@ const db = require("../db");
 const auth = require("../lib/auth");
 const email = require("../lib/email");
 const loyalty = require("../lib/loyalty");
+const security = require("../lib/security");
 const { slugify, isEmail, normEmail, CURRENCIES, int } = require("../lib/util");
 
 const router = express.Router();
@@ -45,7 +46,13 @@ router.get("/admin", async (req, res) => {
      FROM users u ORDER BY u.created_at DESC LIMIT 200`
   );
   const emailSettings = await email.getSettings();
-  res.render("admin", { title: "Admin", totals, businesses, users, currencies: CURRENCIES, emailSettings });
+  let securityEvents = [];
+  try {
+    securityEvents = await db.query("SELECT * FROM security_events ORDER BY created_at DESC LIMIT 20");
+  } catch {
+    securityEvents = [];
+  }
+  res.render("admin", { title: "Admin", totals, businesses, users, currencies: CURRENCIES, emailSettings, securityEvents });
 });
 
 router.post("/admin/assign-role", async (req, res) => {
@@ -70,15 +77,29 @@ router.post("/admin/assign-role", async (req, res) => {
 });
 
 router.post("/admin/email", async (req, res) => {
+  const urlVal = String(req.body.gmail_webhook_url || "").trim();
+  const safeWebhook = urlVal ? security.safeHttpUrl(urlVal) : "";
+  if (urlVal && !safeWebhook) return res.redirect("/admin?err=Something+went+wrong.");
   const pairs = [
-    ["gmail_webhook_url", String(req.body.gmail_webhook_url || "").trim()],
-    ["gmail_webhook_secret", String(req.body.gmail_webhook_secret || "").trim()],
-    ["brevo_api_key", String(req.body.brevo_api_key || "").trim()],
+    ["gmail_webhook_url", safeWebhook],
     ["mail_from", String(req.body.mail_from || "").trim()],
   ];
   for (const [k, v] of pairs) {
     if (v) await db.query("INSERT INTO settings (key, value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [k, v]);
     else await db.query("DELETE FROM settings WHERE key=$1", [k]);
+  }
+  // Only update Brevo API key if a new value is provided; never wipe it accidentally via blank masked input.
+  const newBrevo = String(req.body.brevo_api_key || "").trim();
+  if (req.body.clear_brevo_key === "on") {
+    await db.query("DELETE FROM settings WHERE key='brevo_api_key'");
+  } else if (newBrevo) {
+    await db.query("INSERT INTO settings (key, value) VALUES ('brevo_api_key',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [newBrevo]);
+  }
+  // Preserve existing webhook secret if already configured so live Apps Script keeps working.
+  const existingSecret = await db.one("SELECT value FROM settings WHERE key='gmail_webhook_secret'");
+  if (!existingSecret || !existingSecret.value) {
+    const s = await email.getSettings();
+    await db.query("INSERT INTO settings (key, value) VALUES ('gmail_webhook_secret',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [s.gmailWebhookSecret]);
   }
   email.clearSettingsCache();
   if (req.body._test === "1") {
@@ -173,16 +194,32 @@ router.get("/admin/backup", async (req, res) => {
   res.send(JSON.stringify({ perkline_backup: 1, exported_at: new Date().toISOString(), tables }, null, 2));
 });
 
-// Full JSON backup restore
+// Full JSON backup restore (strict size + prototype-pollution + schema checks)
 router.post("/admin/restore", async (req, res) => {
+  const raw = req.body.backup_json;
+  if (typeof raw !== "string" || raw.length === 0 || raw.length > 5 * 1024 * 1024) {
+    security.logEvent(req, "suspicious_input", "Invalid backup upload size or type");
+    return res.redirect("/admin?err=Invalid+backup+file.");
+  }
   let payload = null;
   try {
-    payload = typeof req.body.backup_json === "string" ? JSON.parse(req.body.backup_json) : null;
+    payload = JSON.parse(raw, (key, value) => {
+      if (key === "__proto__" || key === "constructor" || key === "prototype") {
+        throw new Error("Forbidden key in JSON");
+      }
+      return value;
+    });
   } catch {
+    security.logEvent(req, "suspicious_input", "Rejected malformed or unsafe backup JSON");
     payload = null;
   }
-  if (!payload || payload.perkline_backup !== 1 || typeof payload.tables !== "object") {
+  if (!payload || payload.perkline_backup !== 1 || !payload.tables || typeof payload.tables !== "object" || Array.isArray(payload.tables)) {
     return res.redirect("/admin?err=Invalid+backup+file.");
+  }
+  for (const tbl of BACKUP_TABLES) {
+    if (payload.tables[tbl] !== undefined && !Array.isArray(payload.tables[tbl])) {
+      return res.redirect("/admin?err=Invalid+backup+file.");
+    }
   }
   const adminEmail = req.user.email;
   try {

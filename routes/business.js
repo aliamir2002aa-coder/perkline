@@ -5,10 +5,13 @@ const db = require("../db");
 const auth = require("../lib/auth");
 const email = require("../lib/email");
 const loyalty = require("../lib/loyalty");
+const security = require("../lib/security");
 const { int, num, isEmail, normEmail, CURRENCIES, fill, money, fmtDate } = require("../lib/util");
 
 const router = express.Router();
 const B = "/b/:slug";
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+const redeemLimiter = security.rateLimit({ windowMs: 15 * 60 * 1000, max: 60, label: "redeem" });
 const qr = (text, width = 360) => QRCode.toDataURL(text, { width, margin: 1, color: { dark: "#211e32", light: "#ffffff" } });
 const back = (req, page, msg, isErr) => `/b/${req.business.slug}${page}${msg ? `${page.includes("?") ? "&" : "?"}${isErr ? "err" : "ok"}=${encodeURIComponent(msg)}` : ""}`;
 
@@ -55,26 +58,25 @@ async function recentActivity(businessId, limit) {
 router.get(`${B}/stats`, async (req, res) => {
   const b = req.business;
   const days = [7, 30, 90, 365].includes(int(req.query.days)) ? int(req.query.days) : 30;
-  const since = `NOW() - INTERVAL '${days} days'`;
   const [s] = await db.query(
     `SELECT
-      (SELECT COUNT(*)::int FROM sales WHERE business_id=$1 AND status='claimed' AND claimed_at > ${since}) AS visits,
-      (SELECT COALESCE(SUM(amount),0) FROM sales WHERE business_id=$1 AND status='claimed' AND claimed_at > ${since}) AS revenue,
-      (SELECT COUNT(*)::int FROM customers WHERE business_id=$1 AND joined_at > ${since}) AS new_customers,
+      (SELECT COUNT(*)::int FROM sales WHERE business_id=$1 AND status='claimed' AND claimed_at > NOW() - ($2 * INTERVAL '1 day')) AS visits,
+      (SELECT COALESCE(SUM(amount),0) FROM sales WHERE business_id=$1 AND status='claimed' AND claimed_at > NOW() - ($2 * INTERVAL '1 day')) AS revenue,
+      (SELECT COUNT(*)::int FROM customers WHERE business_id=$1 AND joined_at > NOW() - ($2 * INTERVAL '1 day')) AS new_customers,
       (SELECT COUNT(DISTINCT s.claimed_by)::int FROM sales s JOIN customers c ON c.business_id=s.business_id AND c.user_id=s.claimed_by
-         WHERE s.business_id=$1 AND s.status='claimed' AND s.claimed_at > ${since}
-           AND (c.joined_at <= ${since} OR (SELECT COUNT(*) FROM sales s2 WHERE s2.business_id=$1 AND s2.claimed_by=s.claimed_by AND s2.status='claimed') > 1)) AS returning,
-      (SELECT COALESCE(SUM(discount),0) FROM redemptions WHERE business_id=$1 AND created_at > ${since}) AS discounts,
-      (SELECT COALESCE(SUM(points),0)::int FROM point_lots WHERE business_id=$1 AND created_at > ${since}) AS awarded,
-      (SELECT COALESCE(SUM(points),0)::int FROM redemptions WHERE business_id=$1 AND created_at > ${since}) AS redeemed`,
-    [b.id]
+         WHERE s.business_id=$1 AND s.status='claimed' AND s.claimed_at > NOW() - ($2 * INTERVAL '1 day')
+           AND (c.joined_at <= NOW() - ($2 * INTERVAL '1 day') OR (SELECT COUNT(*) FROM sales s2 WHERE s2.business_id=$1 AND s2.claimed_by=s.claimed_by AND s2.status='claimed') > 1)) AS returning,
+      (SELECT COALESCE(SUM(discount),0) FROM redemptions WHERE business_id=$1 AND created_at > NOW() - ($2 * INTERVAL '1 day')) AS discounts,
+      (SELECT COALESCE(SUM(points),0)::int FROM point_lots WHERE business_id=$1 AND created_at > NOW() - ($2 * INTERVAL '1 day')) AS awarded,
+      (SELECT COALESCE(SUM(points),0)::int FROM redemptions WHERE business_id=$1 AND created_at > NOW() - ($2 * INTERVAL '1 day')) AS redeemed`,
+    [b.id, days]
   );
   const series = await db.query(
     `SELECT to_char(d, 'YYYY-MM-DD') AS day, COUNT(s.id)::int AS visits, COALESCE(SUM(s.amount),0) AS revenue
-     FROM generate_series(CURRENT_DATE - ${Math.min(days, 90) - 1}, CURRENT_DATE, INTERVAL '1 day') d
+     FROM generate_series(CURRENT_DATE - $2::int, CURRENT_DATE, INTERVAL '1 day') d
      LEFT JOIN sales s ON s.business_id=$1 AND s.status='claimed' AND s.claimed_at::date = d::date
      GROUP BY d ORDER BY d`,
-    [b.id]
+    [b.id, Math.min(days, 90) - 1]
   );
   const top = await db.query(
     `SELECT u.email, u.name, c.visits, c.total_spent FROM customers c JOIN users u ON u.id=c.user_id WHERE c.business_id=$1 ORDER BY c.total_spent DESC, c.visits DESC LIMIT 10`,
@@ -92,21 +94,23 @@ router.get(`${B}/sales/new`, async (req, res) => {
 async function buildSale(req) {
   const b = req.business;
   let items = [];
-  let amount = num(req.body.amount);
+  const rawAmount = num(req.body.amount, 0);
+  if (rawAmount < 0) return { invalidAmount: true, items: [], amount: 0, points: 0 };
+  let amount = clamp(rawAmount, 0, 10000000);
   let points = 0;
   const products = await db.query("SELECT * FROM products WHERE business_id=$1 AND active", [b.id]);
   let productTotal = 0;
   for (const p of products) {
-    const qty = int(req.body[`qty_${p.id}`]);
+    const qty = clamp(int(req.body[`qty_${p.id}`], 0), 0, 10000);
     if (qty > 0) {
       items.push({ product_id: p.id, name: p.name, qty, price: num(p.price), points: p.points });
-      if (b.earn_mode === "product") points += qty * p.points;
-      productTotal += qty * num(p.price);
+      if (b.earn_mode === "product") points += qty * Math.max(0, int(p.points));
+      productTotal += qty * Math.max(0, num(p.price));
     }
   }
-  if (!amount) amount = productTotal;
+  if (!amount) amount = clamp(productTotal, 0, 10000000);
   if (b.earn_mode === "spend") {
-    points = Math.floor(amount * num(b.points_per_currency));
+    points = Math.floor(amount * Math.max(0, num(b.points_per_currency)));
   } else if (b.earn_mode === "none") {
     points = 0;
   }
@@ -115,7 +119,9 @@ async function buildSale(req) {
 
 router.post(`${B}/sales`, async (req, res) => {
   const data = await buildSale(req);
-  if (!data.items.length && data.amount <= 0) return res.redirect(back(req, "/sales/new", "Add at least one product or an amount.", true));
+  if (data.invalidAmount || (!data.items.length && data.amount <= 0)) {
+    return res.redirect(back(req, "/sales/new", "Add at least one product or an amount.", true));
+  }
   const rawTarget = String(req.body.customer_email || "").trim();
   const sale = await loyalty.createSale(req.business, req.user.id, data);
   if (rawTarget) {
@@ -192,13 +198,13 @@ async function awardRemainingBill(b, staffId, customerId, netPaid) {
   return loyalty.claimSale(sale.token, customerId);
 }
 
-router.post(`${B}/redeem/points`, async (req, res) => {
+router.post(`${B}/redeem/points`, redeemLimiter, async (req, res) => {
   const b = req.business;
   const customer = await findCustomer(b, req.body.q);
   if (!customer) return res.redirect(back(req, "/redeem", "Customer not found.", true));
-  const bill = Math.max(0, num(req.body.bill_amount, 0));
-  let ptsToUse = int(req.body.points);
-  const pv = num(b.point_value);
+  const bill = clamp(num(req.body.bill_amount, 0), 0, 10000000);
+  let ptsToUse = clamp(int(req.body.points), 0, 10000000);
+  const pv = Math.max(0, num(b.point_value));
   if (bill > 0 && pv > 0 && ptsToUse * pv > bill) {
     ptsToUse = Math.floor(bill / pv);
   }
@@ -222,13 +228,14 @@ router.post(`${B}/redeem/points`, async (req, res) => {
   res.redirect(back(req, base, msg));
 });
 
-router.post(`${B}/redeem/coupon/:id`, async (req, res) => {
+router.post(`${B}/redeem/coupon/:id`, redeemLimiter, async (req, res) => {
   const b = req.business;
   const customer = await findCustomer(b, req.body.q);
-  const c = await loyalty.useCoupon(b, int(req.params.id), req.user.id);
+  if (!customer) return res.redirect(back(req, "/redeem", "Customer not found.", true));
+  const c = await loyalty.useCoupon(b, int(req.params.id), req.user.id, customer.id);
   if (!c) return res.redirect(back(req, `/redeem?q=${encodeURIComponent(req.body.q || "")}`, "Something went wrong.", true));
   let msg = res.locals.t("Coupon used.");
-  const bill = Math.max(0, num(req.body.bill_amount, 0));
+  const bill = clamp(num(req.body.bill_amount, 0), 0, 10000000);
   if (bill > 0) {
     const disc = c.kind === "percent" ? Math.round(bill * num(c.value)) / 100 : c.kind === "amount" ? Math.min(bill, num(c.value)) : 0;
     const netPaid = Math.max(0, Math.round((bill - disc) * 100) / 100);
@@ -271,8 +278,14 @@ router.get(`${B}/products`, async (req, res) => {
 
 router.post(`${B}/products`, manager, async (req, res) => {
   const name = String(req.body.name || "").trim().slice(0, 120);
-  if (name)
-    await db.query("INSERT INTO products (business_id, name, price, points) VALUES ($1,$2,$3,$4)", [req.business.id, name, num(req.body.price), int(req.body.points)]);
+  if (name) {
+    await db.query("INSERT INTO products (business_id, name, price, points) VALUES ($1,$2,$3,$4)", [
+      req.business.id,
+      name,
+      clamp(num(req.body.price), 0, 10000000),
+      clamp(int(req.body.points), 0, 1000000),
+    ]);
+  }
   res.redirect(back(req, "/products", "Saved."));
 });
 
@@ -284,8 +297,8 @@ router.post(`${B}/products/:id`, manager, async (req, res) => {
   } else {
     await db.query("UPDATE products SET name=$1, price=$2, points=$3 WHERE id=$4 AND business_id=$5", [
       String(req.body.name || "").trim().slice(0, 120) || "Product",
-      num(req.body.price),
-      int(req.body.points),
+      clamp(num(req.body.price), 0, 10000000),
+      clamp(int(req.body.points), 0, 1000000),
       int(req.params.id),
       req.business.id,
     ]);
@@ -309,7 +322,7 @@ router.get(`${B}/customers`, async (req, res) => {
 
 router.post(`${B}/customers/points`, manager, async (req, res) => {
   const addr = normEmail(req.body.email);
-  const pts = int(req.body.points);
+  const pts = clamp(int(req.body.points), 0, 1000000);
   if (!isEmail(addr) || pts <= 0) return res.redirect(back(req, "/customers", "Please enter a valid email address.", true));
   const user = await loyalty.findOrCreateUser(addr);
   await db.tx(async (q) => {
@@ -331,15 +344,37 @@ router.get(`${B}/rewards`, async (req, res) => {
 function rewardConfig(type, body) {
   switch (type) {
     case "stamp":
-      return { stamps_required: Math.max(1, int(body.stamps_required, 10)), reward_title: String(body.reward_title || "").slice(0, 120), product_id: int(body.product_id) || null, valid_days: int(body.valid_days, 90) };
+      return {
+        stamps_required: clamp(int(body.stamps_required, 10), 1, 1000),
+        reward_title: String(body.reward_title || "").slice(0, 120),
+        product_id: int(body.product_id) || null,
+        valid_days: clamp(int(body.valid_days, 90), 1, 3650),
+      };
     case "cashback":
-      return { percent: Math.max(0, num(body.percent, 5)) };
+      return { percent: clamp(num(body.percent, 5), 0, 100) };
     case "spend_reward":
-      return { threshold: Math.max(1, num(body.threshold, 500)), reward_amount: num(body.reward_amount, 50), valid_days: int(body.valid_days, 90) };
-    case "onboarding":
-      return { bonus_type: ["points", "amount", "percent", "item"].includes(body.bonus_type) ? body.bonus_type : "points", value: num(body.value), title: String(body.title || "").slice(0, 120), valid_days: int(body.valid_days, 30) };
-    case "fixed_discount":
-      return { kind: body.kind === "percent" ? "percent" : "amount", value: num(body.value), valid_days: int(body.valid_days, 30) };
+      return {
+        threshold: clamp(num(body.threshold, 500), 1, 10000000),
+        reward_amount: clamp(num(body.reward_amount, 50), 0, 10000000),
+        valid_days: clamp(int(body.valid_days, 90), 1, 3650),
+      };
+    case "onboarding": {
+      const bt = ["points", "amount", "percent", "item"].includes(body.bonus_type) ? body.bonus_type : "points";
+      return {
+        bonus_type: bt,
+        value: clamp(num(body.value), 0, bt === "percent" ? 100 : 10000000),
+        title: String(body.title || "").slice(0, 120),
+        valid_days: clamp(int(body.valid_days, 30), 1, 3650),
+      };
+    }
+    case "fixed_discount": {
+      const kind = body.kind === "percent" ? "percent" : "amount";
+      return {
+        kind,
+        value: clamp(num(body.value), 0, kind === "percent" ? 100 : 10000000),
+        valid_days: clamp(int(body.valid_days, 30), 1, 3650),
+      };
+    }
   }
   return {};
 }
@@ -378,13 +413,14 @@ router.get(`${B}/coupons`, manager, async (req, res) => {
 });
 
 router.post(`${B}/coupons/birthday`, manager, async (req, res) => {
+  const kind = req.body.birthday_coupon_kind === "amount" ? "amount" : "percent";
   await db.query(
     "UPDATE businesses SET birthday_enabled=$1, birthday_coupon_kind=$2, birthday_coupon_value=$3, birthday_coupon_days=$4, birthday_message=$5 WHERE id=$6",
     [
       req.body.birthday_enabled === "on",
-      req.body.birthday_coupon_kind === "amount" ? "amount" : "percent",
-      num(req.body.birthday_coupon_value),
-      Math.max(1, int(req.body.birthday_coupon_days, 14)),
+      kind,
+      clamp(num(req.body.birthday_coupon_value), 0, kind === "percent" ? 100 : 10000000),
+      clamp(int(req.body.birthday_coupon_days, 14), 1, 3650),
       String(req.body.birthday_message || "").slice(0, 2000) || null,
       req.business.id,
     ]
@@ -397,8 +433,8 @@ router.post(`${B}/coupons/holiday`, manager, async (req, res) => {
   const title = String(req.body.title || "").trim().slice(0, 120);
   if (!title) return res.redirect(back(req, "/coupons", "Something went wrong.", true));
   const kind = req.body.kind === "amount" ? "amount" : "percent";
-  const value = num(req.body.value);
-  const validDays = Math.max(1, int(req.body.valid_days, 7));
+  const value = clamp(num(req.body.value), 0, kind === "percent" ? 100 : 10000000);
+  const validDays = clamp(int(req.body.valid_days, 7), 1, 3650);
   const custs = await db.query("SELECT u.id, u.email, u.name, c.marketing_opt_in FROM customers c JOIN users u ON u.id=c.user_id WHERE c.business_id=$1", [b.id]);
   for (const c of custs) {
     await loyalty.issueCoupon(db.query, b, c.id, { title, kind, value, source: "holiday", validDays });
@@ -457,11 +493,6 @@ router.get(`${B}/location`, async (req, res) => {
 
 router.post(`${B}/location`, manager, async (req, res) => {
   const bd = req.body;
-  const cleanUrl = (u) => {
-    const s = String(u || "").trim().slice(0, 500);
-    if (!s) return null;
-    return /^https?:\/\//i.test(s) ? s : `https://${s}`;
-  };
   await db.query(
     `UPDATE businesses SET description=$1, address=$2, phone=$3, hours=$4, map_url=$5, website=$6, is_listed=$7 WHERE id=$8`,
     [
@@ -469,8 +500,8 @@ router.post(`${B}/location`, manager, async (req, res) => {
       String(bd.address || "").slice(0, 300) || null,
       String(bd.phone || "").slice(0, 40) || null,
       String(bd.hours || "").slice(0, 300) || null,
-      cleanUrl(bd.map_url),
-      cleanUrl(bd.website),
+      security.safeHttpUrl(bd.map_url),
+      security.safeHttpUrl(bd.website),
       bd.is_listed === "on",
       req.business.id,
     ]

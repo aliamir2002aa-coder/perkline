@@ -178,3 +178,15 @@ CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT
 );
+
+-- Security audit log for suspicious activity
+CREATE TABLE IF NOT EXISTS security_events (
+  id SERIAL PRIMARY KEY,
+  event_type TEXT NOT NULL,
+  ip TEXT,
+  user_email TEXT,
+  path TEXT,
+  details TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_security_events_created ON security_events (created_at DESC);

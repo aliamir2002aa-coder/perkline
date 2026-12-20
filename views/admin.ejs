@@ -74,7 +74,6 @@
       </div>
     </details>
     <form method="post" action="/admin/email" class="stack">
-      <input type="hidden" name="gmail_webhook_secret" value="<%= emailSettings.gmailWebhookSecret %>">
       <div class="grid-2">
         <div>
           <label class="form-label"><%= t('Gmail Apps Script Web App URL (recommended)') %></label>
@@ -82,7 +81,10 @@
         </div>
         <div>
           <label class="form-label"><%= t('Or Brevo API key (optional, 300/day free)') %></label>
-          <input class="form-control" dir="ltr" type="password" name="brevo_api_key" value="<%= emailSettings.brevoApiKey %>" placeholder="xkeysib-...">
+          <input class="form-control" dir="ltr" type="password" name="brevo_api_key" value="" autocomplete="new-password" placeholder="<%= emailSettings.hasBrevoKey ? '•••••••• (saved — leave blank to keep)' : 'xkeysib-...' %>">
+          <% if (emailSettings.hasBrevoKey) { %>
+            <label class="check mt-1 tiny"><input type="checkbox" name="clear_brevo_key"> Remove saved Brevo API key</label>
+          <% } %>
         </div>
       </div>
       <div>
@@ -128,7 +130,7 @@
   </section>
   <% } %>
 
-  <section class="panel activity-panel">
+  <section class="panel activity-panel mb-section">
     <div class="panel-heading"><h2><%= t('Users') %></h2></div>
     <div class="table-wrap"><table>
       <thead><tr><th><%= t('Email') %></th><th><%= t('Name') %></th><th><%= t('Joined') %></th><th><%= t('Role') %></th><th></th></tr></thead>
@@ -144,6 +146,29 @@
             <td><% if (u.id !== user.id) { %><form method="post" action="/admin/users/<%= u.id %>/admin"><button class="button outline small"><%= t(u.is_admin ? 'Remove admin' : 'Make admin') %></button></form><% } %></td>
           </tr>
         <% }) %>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="panel activity-panel">
+    <div class="panel-heading">
+      <h2>Security log</h2>
+      <p>Recent blocked requests, failed sign-ins, rate limits, and permission errors.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Event</th><th>IP</th><th>User</th><th>Path</th><th>Details</th><th>Date</th></tr></thead>
+      <tbody>
+        <% (securityEvents || []).forEach(function (ev) { %>
+          <tr>
+            <td><span class="badge-soft red"><%= ev.event_type %></span></td>
+            <td style="font-family:ui-monospace,Consolas,monospace"><%= ev.ip || '—' %></td>
+            <td><%= ev.user_email || '—' %></td>
+            <td class="tiny"><%= ev.path || '—' %></td>
+            <td class="tiny muted"><%= ev.details || '—' %></td>
+            <td class="tiny"><%= fmtDateTime(ev.created_at) %></td>
+          </tr>
+        <% }) %>
+        <% if (!securityEvents || !securityEvents.length) { %><tr><td colspan="6" class="muted">No suspicious activity recorded.</td></tr><% } %>
       </tbody>
     </table></div>
   </section>

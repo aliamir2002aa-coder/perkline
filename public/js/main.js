@@ -33,6 +33,14 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!confirm(f.getAttribute("data-confirm"))) e.preventDefault();
     });
   });
+
+  document.querySelectorAll("[data-print]").forEach(function (btn) {
+    btn.addEventListener("click", function () { window.print(); });
+  });
+
+  document.querySelectorAll("[data-auto-submit]").forEach(function (el) {
+    el.addEventListener("change", function () { if (el.form) el.form.submit(); });
+  });
 });
 
 // PWA install button

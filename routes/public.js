@@ -6,10 +6,21 @@ const auth = require("../lib/auth");
 const email = require("../lib/email");
 const loyalty = require("../lib/loyalty");
 const gwallet = require("../lib/gwallet");
+const security = require("../lib/security");
 const { isEmail, normEmail } = require("../lib/util");
 const { translator } = require("../lib/i18n");
 
 const router = express.Router();
+const loginIpLimiter = security.rateLimit({ windowMs: 15 * 60 * 1000, max: 8, label: "login-ip" });
+const loginEmailLimiter = security.rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  label: "login-email",
+  keyFn: (req) => normEmail(req.body && req.body.email) || security.clientIp(req),
+});
+const authTokenLimiter = security.rateLimit({ windowMs: 15 * 60 * 1000, max: 20, label: "auth-token" });
+const claimLimiter = security.rateLimit({ windowMs: 15 * 60 * 1000, max: 20, label: "claim" });
+const profileQrLimiter = security.rateLimit({ windowMs: 15 * 60 * 1000, max: 40, label: "profile-qr" });
 const qr = (text, width = 320) => QRCode.toDataURL(text, { width, margin: 1, color: { dark: "#211e32", light: "#ffffff" } });
 const safeNext = (n) => (typeof n === "string" && n.startsWith("/") && !n.startsWith("//") ? n : "/wallet");
 
@@ -21,7 +32,7 @@ async function sendLoginLink(req, emailAddr, nextUrl) {
     to: emailAddr,
     subject: t("Your Perkline sign-in link"),
     title: t("Sign in to Perkline"),
-    body: t("Click the button below to sign in. The link works for 30 minutes."),
+    body: t("Click the button below to sign in. The link works for 15 minutes."),
     button: t("Sign in"),
     url,
   });
@@ -48,7 +59,7 @@ router.get("/login", (req, res) => {
   res.render("login", { title: "Sign in", next: safeNext(req.query.next), email: req.query.email || req.cookies.pl_email || "", sentTo: null, devLink: null, mailError: null, error: null });
 });
 
-router.post("/login", async (req, res) => {
+router.post("/login", loginIpLimiter, loginEmailLimiter, async (req, res) => {
   const addr = normEmail(req.body.email);
   const next = safeNext(req.body.next);
   if (!isEmail(addr)) return res.render("login", { title: "Sign in", next, email: addr, sentTo: null, devLink: null, mailError: null, error: res.locals.t("Please enter a valid email address.") });
@@ -56,9 +67,12 @@ router.post("/login", async (req, res) => {
   res.render("login", { title: "Sign in", next, email: addr, sentTo: addr, devLink, mailError, error: null });
 });
 
-router.get("/auth/:token", async (req, res) => {
+router.get("/auth/:token", authTokenLimiter, async (req, res) => {
   const row = await auth.consumeLoginToken(req.params.token);
-  if (!row) return res.render("error", { title: "Sign in", message: res.locals.t("This sign-in link is invalid or has expired.") });
+  if (!row) {
+    security.logEvent(req, "failed_auth", "Invalid or expired magic login token");
+    return res.status(401).render("error", { title: "Sign in", message: res.locals.t("This sign-in link is invalid or has expired.") });
+  }
   const user = await loyalty.findOrCreateUser(row.email);
   await auth.createSession(res, user.id);
   if (req.cookies.lang && req.cookies.lang !== user.lang) await db.query("UPDATE users SET lang=$1 WHERE id=$2", [req.cookies.lang, user.id]);
@@ -78,7 +92,12 @@ router.post("/logout", async (req, res) => {
 
 // ---------- Claim points from a sale QR ----------
 function rememberEmail(res, addr) {
-  res.cookie("pl_email", addr, { maxAge: 365 * 86400000, sameSite: "lax" });
+  res.cookie("pl_email", addr, {
+    maxAge: 365 * 86400000,
+    sameSite: "lax",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+  });
 }
 
 async function autoMagicLinkIfFirstTime(req, user, addr) {
@@ -113,7 +132,7 @@ async function withBalance(result, user) {
   return { ...result, business, balance, already: result.reason === "already_yours" };
 }
 
-router.post("/claim/:token", async (req, res) => {
+router.post("/claim/:token", claimLimiter, async (req, res) => {
   const addr = normEmail(req.body.email);
   if (!isEmail(addr)) return claimView(req, res, req.params.token, { emailAddr: addr, error: "bad_email" });
   const user = await loyalty.findOrCreateUser(addr);
@@ -126,7 +145,7 @@ router.post("/claim/:token", async (req, res) => {
 });
 
 // Ask for a sign-in link after claiming
-router.post("/send-link", async (req, res) => {
+router.post("/send-link", loginIpLimiter, loginEmailLimiter, async (req, res) => {
   const addr = normEmail(req.body.email);
   if (!isEmail(addr)) return res.redirect("/login");
   const { devLink, mailError } = await sendLoginLink(req, addr, "/wallet");
@@ -144,7 +163,7 @@ router.get("/join/:slug", async (req, res) => {
   res.render("join", { title: "Join", business, done: false, gifts: [], emailAddr: req.cookies.pl_email || "", autoSent: false, devLink: null, error: null });
 });
 
-router.post("/join/:slug", async (req, res) => {
+router.post("/join/:slug", claimLimiter, async (req, res) => {
   const business = await db.one("SELECT * FROM businesses WHERE slug=$1", [req.params.slug]);
   if (!business) return res.status(404).render("error", { title: "404", message: res.locals.t("Page not found") });
   const addr = normEmail(req.body.email);
@@ -153,7 +172,10 @@ router.post("/join/:slug", async (req, res) => {
   const user = await loyalty.findOrCreateUser(addr);
   const name = String(req.body.name || "").trim().slice(0, 80);
   const birthday = /^\d{4}-\d{2}-\d{2}$/.test(req.body.birthday || "") ? req.body.birthday : null;
-  if (name || birthday) await db.query("UPDATE users SET name=COALESCE(NULLIF($1,''), name), birthday=COALESCE($2, birthday) WHERE id=$3", [name, birthday, user.id]);
+  if (name || birthday) {
+    // Only fill blank name/birthday — never allow unauthenticated users to overwrite an existing customer's profile.
+    await db.query("UPDATE users SET name=COALESCE(name, NULLIF($1,'')), birthday=COALESCE(birthday, $2) WHERE id=$3", [name, birthday, user.id]);
+  }
   const r = await loyalty.joinBusiness(business, user.id, { marketing: req.body.marketing === "on" });
   rememberEmail(res, addr);
   const auto = req.user ? { autoSent: false, devLink: null } : await autoMagicLinkIfFirstTime(req, user, addr);
@@ -221,7 +243,7 @@ router.post("/wallet/:businessId/preferences", auth.requireLogin, async (req, re
 });
 
 // ---------- Customer profile QR (scanned by staff) ----------
-router.get("/r/:code", async (req, res) => {
+router.get("/r/:code", profileQrLimiter, async (req, res) => {
   const customer = await db.one("SELECT id, public_code FROM users WHERE public_code=$1", [req.params.code]);
   if (!customer) return res.status(404).render("error", { title: "404", message: res.locals.t("Customer not found.") });
   if (req.user) {

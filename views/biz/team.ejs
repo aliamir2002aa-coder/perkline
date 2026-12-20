@@ -21,7 +21,7 @@
           <td>
             <% if (m.id === user.id) { %><span class="badge-soft violet"><%= t(m.role) %></span><% } else { %>
             <form method="post" action="<%= base %>/team/<%= m.id %>" class="d-flex gap-2">
-              <select class="form-select" name="role" style="max-width:170px" onchange="this.form.submit()">
+              <select class="form-select" name="role" style="max-width:170px" data-auto-submit>
                 <% ['staff','manager','owner'].forEach(function (r) { %><option value="<%= r %>" <%= m.role === r ? 'selected' : '' %>><%= t(r) %></option><% }) %>
               </select>
             </form>
