@@ -1308,3 +1308,199 @@ html[dir="rtl"] .form-switch .form-check-input {
   .lp-pricing-wrap { padding: 24px; }
   .public-content { padding: 16px 16px 48px; }
 }
+
+
+/* =========================================================
+   Live Local-Business Photo Stage & Rich Digital QR Card
+   ========================================================= */
+.lp-hero-scene {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+}
+.lp-hero-scene .lp-hero {
+  padding: 8px;
+  gap: 36px;
+}
+
+.lp-photo-stage {
+  position: relative;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  min-height: 396px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: #1f1b16;
+  border: 1px solid var(--line);
+}
+.lp-stage-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 320ms var(--ease);
+}
+.lp-stage-bg.is-active { opacity: 1; }
+.lp-stage-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(23, 20, 16, 0.25) 0%, rgba(23, 20, 16, 0.65) 100%);
+}
+.lp-stage-inner {
+  position: relative;
+  z-index: 2;
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+}
+.lp-mode-tabs-photo {
+  background: rgba(253, 251, 247, 0.92);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* Tactile dark forest-green Digital QR Loyalty Card over real shop photo */
+.lp-digital-card {
+  background: #183d30;
+  color: #fdfbf7;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--r-card);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+}
+.lp-dc-head {
+  padding: 20px 20px 16px;
+  display: grid;
+  gap: 10px;
+}
+.lp-dc-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fdfbf7;
+  font-size: 0.9375rem;
+}
+.lp-dc-brand .brand-mark { color: #d5ebe2; }
+.lp-dc-pill {
+  padding: 2px 8px;
+  border-radius: var(--r-tag);
+  font-size: 0.75rem;
+  font-family: var(--mono);
+  background: rgba(255, 255, 255, 0.12);
+  color: #e4f2ec;
+}
+.lp-dc-figure {
+  font-size: 1.875rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: #ffffff;
+}
+.lp-dc-figure small {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: rgba(253, 251, 247, 0.75);
+}
+.lp-dc-sub {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: rgba(253, 251, 247, 0.78);
+}
+.lp-digital-card .stamp-dot {
+  border-color: rgba(253, 251, 247, 0.4);
+}
+.lp-digital-card .stamp-dot.is-filled {
+  background: #fdfbf7;
+  border-color: #fdfbf7;
+  color: #183d30;
+}
+.lp-dc-cut {
+  position: relative;
+  border-top: 1px dashed rgba(253, 251, 247, 0.25);
+}
+.lp-dc-foot {
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #133127;
+}
+.lp-dc-code {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #fdfbf7;
+}
+.lp-dc-hint {
+  font-size: 0.75rem;
+  color: rgba(253, 251, 247, 0.72);
+  margin-top: 2px;
+}
+.lp-dc-qr {
+  width: 68px;
+  height: 68px;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 4px;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* 3-Card Real Local Business Photography Strip */
+.lp-biz-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.lp-biz-tile {
+  position: relative;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: #1f1b16;
+  border: 1px solid var(--line);
+}
+.lp-biz-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 320ms var(--ease);
+}
+.lp-biz-tile:hover img { transform: scale(1.03); }
+.lp-biz-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 17, 13, 0.08) 25%, rgba(20, 17, 13, 0.84) 100%);
+}
+.lp-biz-body {
+  position: relative;
+  z-index: 2;
+  padding: 20px;
+  color: #fdfbf7;
+  display: grid;
+  gap: 6px;
+}
+.lp-biz-tag {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: #cde8dc;
+}
+.lp-biz-body h3 { color: #ffffff; font-size: 1.0625rem; font-weight: 500; }
+.lp-biz-body p { color: rgba(253, 251, 247, 0.82); font-size: 0.875rem; margin: 0; }
+
+@media (max-width: 900px) {
+  .lp-biz-strip { grid-template-columns: 1fr; }
+}
+@media (max-width: 590px) {
+  .lp-hero-scene { padding: 16px; }
+  .lp-photo-stage { min-height: 360px; }
+}

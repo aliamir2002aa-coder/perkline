@@ -6,90 +6,136 @@
 %>
 
 <div class="lp-shell">
-  <!-- 1. Asymmetric Hero: copy on start, tactile perforated punch card on end -->
-  <section class="lp-hero">
-    <div>
-      <h1><%= t('Loyalty cards that bring regulars back') %></h1>
-      <p class="lp-lead">
-        <%= t('Reward every visit with a QR card on your customer\'s phone — points, stamps, cashback, and checkout discounts with no app download.') %>
-      </p>
-      <div class="actions">
-        <a class="button primary lp-cta" href="<%= ctaHref %>" <%- ctaExt ? 'target="_blank" rel="noopener"' : '' %>>
-          <i data-lucide="<%= ctaExt ? 'message-circle' : 'arrow-right' %>"></i>
-          <%= ctaExt ? t('Contact us on WhatsApp') : t('Open Perkline') %>
-        </a>
-        <a class="button outline lp-cta" href="<%= ctaExt ? (user ? '/account' : '/login') : '/stores' %>">
-          <%= ctaExt ? t('Open Perkline') : t('Explore stores') %>
-        </a>
-      </div>
-      <div class="lp-meta-line">
-        <span><%= t('Google Wallet') %></span>
-        <span>·</span>
-        <span><%= t('Add to home screen') %></span>
-        <span>·</span>
-        <span>EN / TR / AR</span>
-      </div>
-    </div>
-
-    <div class="lp-card-stage" data-card-tabs>
-      <div class="lp-mode-tabs" role="tablist" aria-label="<%= t('Digital loyalty card preview') %>">
-        <button type="button" class="is-active" role="tab" aria-selected="true" data-tab="stamps"><%= t('Stamp card') %></button>
-        <button type="button" role="tab" aria-selected="false" data-tab="points"><%= t('Points') %></button>
-        <button type="button" role="tab" aria-selected="false" data-tab="cashback"><%= t('Cashback') %></button>
+  <!-- 1. Hero with live local-business photo stage + tactile digital QR loyalty card -->
+  <section class="lp-hero-scene">
+    <div class="lp-hero">
+      <div class="lp-hero-copy">
+        <h1><%= t('Loyalty cards that bring regulars back') %></h1>
+        <p class="lp-lead">
+          <%= t("Reward every visit with a QR card on your customer's phone — points, stamps, cashback, and checkout discounts with no app download.") %>
+        </p>
+        <div class="actions">
+          <a class="button primary lp-cta" href="<%= ctaHref %>" <%- ctaExt ? 'target="_blank" rel="noopener"' : '' %>>
+            <i data-lucide="<%= ctaExt ? 'message-circle' : 'arrow-right' %>"></i>
+            <%= ctaExt ? t('Contact us on WhatsApp') : t('Open Perkline') %>
+          </a>
+          <a class="button outline lp-cta" href="<%= ctaExt ? (user ? '/account' : '/login') : '/stores' %>">
+            <%= ctaExt ? t('Open Perkline') : t('Explore stores') %>
+          </a>
+        </div>
+        <div class="lp-meta-line">
+          <span><%= t('Google Wallet') %></span>
+          <span>·</span>
+          <span><%= t('Add to home screen') %></span>
+          <span>·</span>
+          <span>EN / TR / AR</span>
+        </div>
       </div>
 
-      <div class="ticket-card lp-punch-card">
-        <div class="ticket-head lp-punch-panel" data-panel="stamps">
-          <div class="ticket-head-top">
-            <strong>Öztaş Barber Shop</strong>
-            <span class="badge-soft green"><%= t('Stamp card') %></span>
-          </div>
-          <div class="stamp-row" aria-hidden="true">
-            <span class="stamp-dot is-filled"><i data-lucide="check"></i></span>
-            <span class="stamp-dot is-filled"><i data-lucide="check"></i></span>
-            <span class="stamp-dot is-filled"><i data-lucide="check"></i></span>
-            <span class="stamp-dot is-filled"><i data-lucide="check"></i></span>
-            <span class="stamp-dot"></span>
-          </div>
-          <p class="muted tiny tabular"><%= t('{n} of {total} stamps', { n: 4, total: 5 }) %> · <%= t('Free item') %></p>
-        </div>
+      <div class="lp-card-stage" data-card-tabs>
+        <div class="lp-photo-stage">
+          <img class="lp-stage-bg is-active" data-bg="stamps" src="/img/shop-barber.jpg" alt="Barbershop interior" loading="eager">
+          <img class="lp-stage-bg" data-bg="points" src="/img/shop-gym.jpg" alt="Boutique gym interior" loading="lazy">
+          <img class="lp-stage-bg" data-bg="cashback" src="/img/hero-cafe.jpg" alt="Specialty coffee shop counter" loading="lazy">
+          <div class="lp-stage-scrim" aria-hidden="true"></div>
 
-        <div class="ticket-head lp-punch-panel" data-panel="points" hidden>
-          <div class="ticket-head-top">
-            <strong>m gym</strong>
-            <span class="badge-soft green"><%= t('Points') %></span>
-          </div>
-          <div class="wallet-balance p-0">
-            <strong>150<small> <%= t('points') %></small></strong>
-            <p class="tabular"><%= t('Worth {money}', { money: money(150, landing.planCurrency) }) %></p>
-          </div>
-        </div>
+          <div class="lp-stage-inner">
+            <div class="lp-mode-tabs lp-mode-tabs-photo" role="tablist" aria-label="<%= t('Digital loyalty card preview') %>">
+              <button type="button" class="is-active" role="tab" aria-selected="true" data-tab="stamps"><%= t('Stamp card') %></button>
+              <button type="button" role="tab" aria-selected="false" data-tab="points"><%= t('Points') %></button>
+              <button type="button" role="tab" aria-selected="false" data-tab="cashback"><%= t('Cashback') %></button>
+            </div>
 
-        <div class="ticket-head lp-punch-panel" data-panel="cashback" hidden>
-          <div class="ticket-head-top">
-            <strong>Bloom Coffee</strong>
-            <span class="badge-soft green"><%= t('Cashback') %></span>
-          </div>
-          <div class="wallet-balance p-0">
-            <strong>5%<small> <%= t('Cashback') %></small></strong>
-            <p class="tabular"><%= t('{spent} of {total} spent', { spent: money(350, landing.planCurrency), total: money(500, landing.planCurrency) }) %></p>
-          </div>
-        </div>
+            <div class="lp-digital-card">
+              <div class="lp-dc-head lp-punch-panel" data-panel="stamps">
+                <div class="ticket-head-top">
+                  <span class="lp-dc-brand"><%- include('partials/brand-mark') %><strong>Öztaş Barber Shop</strong></span>
+                  <span class="lp-dc-pill"><%= t('Stamp card') %></span>
+                </div>
+                <div class="stamp-row" aria-hidden="true">
+                  <span class="stamp-dot is-filled"><i data-lucide="check"></i></span>
+                  <span class="stamp-dot is-filled"><i data-lucide="check"></i></span>
+                  <span class="stamp-dot is-filled"><i data-lucide="check"></i></span>
+                  <span class="stamp-dot is-filled"><i data-lucide="check"></i></span>
+                  <span class="stamp-dot"></span>
+                </div>
+                <p class="lp-dc-sub tabular"><%= t('{n} of {total} stamps', { n: 4, total: 5 }) %> · <%= t('Free item') %></p>
+              </div>
 
-        <div class="ticket-cut"></div>
+              <div class="lp-dc-head lp-punch-panel" data-panel="points" hidden>
+                <div class="ticket-head-top">
+                  <span class="lp-dc-brand"><%- include('partials/brand-mark') %><strong>m gym</strong></span>
+                  <span class="lp-dc-pill"><%= t('Points') %></span>
+                </div>
+                <div class="lp-dc-figure tabular">150 <small><%= t('points') %></small></div>
+                <p class="lp-dc-sub tabular"><%= t('Worth {money}', { money: money(150, landing.planCurrency) }) %></p>
+              </div>
 
-        <div class="lp-punch-foot">
-          <div>
-            <div class="lp-punch-code"><bdi dir="ltr">PK-8492-TR</bdi></div>
-            <div class="muted tiny"><%= t('Show this QR at the counter') %></div>
+              <div class="lp-dc-head lp-punch-panel" data-panel="cashback" hidden>
+                <div class="ticket-head-top">
+                  <span class="lp-dc-brand"><%- include('partials/brand-mark') %><strong>Bloom Coffee</strong></span>
+                  <span class="lp-dc-pill"><%= t('Cashback') %></span>
+                </div>
+                <div class="lp-dc-figure tabular">5% <small><%= t('Cashback') %></small></div>
+                <p class="lp-dc-sub tabular"><%= t('{spent} of {total} spent', { spent: money(350, landing.planCurrency), total: money(500, landing.planCurrency) }) %></p>
+              </div>
+
+              <div class="lp-dc-cut"></div>
+
+              <div class="lp-dc-foot">
+                <div>
+                  <div class="lp-dc-code"><bdi dir="ltr">PK-8492-TR</bdi></div>
+                  <div class="lp-dc-hint"><%= t('Show this QR at the counter') %></div>
+                </div>
+                <img class="lp-dc-qr" src="<%= sampleQr %>" alt="Perkline digital QR card" width="72" height="72">
+              </div>
+            </div>
           </div>
-          <div class="lp-punch-qr" aria-hidden="true"><i data-lucide="qr-code"></i></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 2. 3-Step How It Works -->
+  <!-- 2. Real Local Businesses Showcase -->
+  <section class="lp-section" id="local-businesses">
+    <div class="lp-section-head">
+      <h2><%= t('Made for neighborhood shops') %></h2>
+      <p><%= t('Cafés, barbershops, gyms, and local counters — each with its own branded QR card.') %></p>
+    </div>
+    <div class="lp-biz-strip">
+      <article class="lp-biz-tile">
+        <img src="/img/hero-cafe.jpg" alt="<%= t('Cafés & Bakeries') %>" loading="lazy">
+        <div class="lp-biz-scrim"></div>
+        <div class="lp-biz-body">
+          <span class="lp-biz-tag"><%= t('Stamp card') %> · <%= t('Cashback') %></span>
+          <h3><%= t('Cafés & Bakeries') %></h3>
+          <p><%= t('Every 6th coffee free or instant cashback on every cup.') %></p>
+        </div>
+      </article>
+
+      <article class="lp-biz-tile">
+        <img src="/img/shop-barber.jpg" alt="<%= t('Barbershops & Salons') %>" loading="lazy">
+        <div class="lp-biz-scrim"></div>
+        <div class="lp-biz-body">
+          <span class="lp-biz-tag"><%= t('Points') %> · <%= t('Birthday coupons') %></span>
+          <h3><%= t('Barbershops & Salons') %></h3>
+          <p><%= t('Reward regular haircuts and bring clients back before points expire.') %></p>
+        </div>
+      </article>
+
+      <article class="lp-biz-tile">
+        <img src="/img/shop-gym.jpg" alt="<%= t('Gyms & Studios') %>" loading="lazy">
+        <div class="lp-biz-scrim"></div>
+        <div class="lp-biz-body">
+          <span class="lp-biz-tag"><%= t('Reward for amount spent') %></span>
+          <h3><%= t('Gyms & Studios') %></h3>
+          <p><%= t('Turn monthly renewals and shakes into free months and member perks.') %></p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3. 3-Step How It Works -->
   <section class="lp-section" id="how-it-works">
     <div class="lp-section-head">
       <h2><%= t('How it works') %></h2>
@@ -114,7 +160,7 @@
     </div>
   </section>
 
-  <!-- 3. Asymmetric Features: live checkout preview + structured capabilities -->
+  <!-- 4. Asymmetric Features: live checkout preview + structured capabilities -->
   <section class="lp-section" id="features">
     <div class="lp-section-head">
       <h2><%= t('Built for the counter') %></h2>
@@ -168,7 +214,7 @@
     </div>
   </section>
 
-  <!-- 4. Single-Plan Pricing Card (editable from /admin) -->
+  <!-- 5. Single-Plan Pricing Card (editable from /admin) -->
   <section class="lp-section" id="pricing">
     <div class="lp-pricing-wrap">
       <div class="panel lp-price-card">
@@ -216,7 +262,7 @@
     </div>
   </section>
 
-  <!-- 5. Short FAQ Accordion -->
+  <!-- 6. Short FAQ Accordion -->
   <section class="lp-section" id="faq">
     <div class="lp-faq-grid">
       <div>
@@ -253,7 +299,7 @@
     </div>
   </section>
 
-  <!-- 6. Clean Footer -->
+  <!-- 7. Clean Footer -->
   <footer class="lp-footer">
     <div class="lp-footer-top">
       <div>

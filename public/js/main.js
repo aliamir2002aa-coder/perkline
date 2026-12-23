@@ -45,6 +45,7 @@ document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll("[data-card-tabs]").forEach(function (stage) {
     var tabs = stage.querySelectorAll("[data-tab]");
     var panels = stage.querySelectorAll("[data-panel]");
+    var bgs = stage.querySelectorAll("[data-bg]");
     tabs.forEach(function (tab) {
       tab.addEventListener("click", function () {
         var target = tab.getAttribute("data-tab");
@@ -55,6 +56,9 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         panels.forEach(function (p) {
           p.hidden = p.getAttribute("data-panel") !== target;
+        });
+        bgs.forEach(function (img) {
+          img.classList.toggle("is-active", img.getAttribute("data-bg") === target);
         });
       });
     });

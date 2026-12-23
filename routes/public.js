@@ -46,7 +46,8 @@ router.get("/", async (req, res) => {
   const landing = await landingCfg.getLandingSettings();
   const waMsg = res.locals.t("Hi! I'd like to activate Perkline for my business.");
   const waUrl = landingCfg.whatsappUrl(landing, waMsg);
-  res.render("home", { title: "Loyalty that brings people back", landing, waUrl });
+  const sampleQr = await qr(`${process.env.APP_URL}/stores`, 220);
+  res.render("home", { title: "Loyalty that brings people back", landing, waUrl, sampleQr });
 });
 
 router.get("/account", async (req, res) => {
