@@ -8,16 +8,16 @@
 </section>
 
 <div class="metrics">
-  <div class="metric panel static"><span class="tile-icon mint"><i data-lucide="footprints"></i></span><p><%= t('Visits') %></p><strong><%= s.visits %></strong></div>
-  <div class="metric panel static"><span class="tile-icon violet"><i data-lucide="banknote"></i></span><p><%= t('Amount paid') %></p><strong style="font-size:1.5rem"><%= money(s.revenue) %></strong></div>
-  <div class="metric panel static"><span class="tile-icon sand"><i data-lucide="user-plus"></i></span><p><%= t('New customers') %></p><strong><%= s.new_customers %></strong></div>
-  <div class="metric panel static"><span class="tile-icon blue"><i data-lucide="repeat"></i></span><p><%= t('Returning customers') %></p><strong><%= s.returning %></strong></div>
+  <div class="metric panel static"><p><%= t('Visits') %></p><strong><%= s.visits %></strong></div>
+  <div class="metric panel static"><p><%= t('Amount paid') %></p><strong style="font-size:1.5rem"><%= money(s.revenue) %></strong></div>
+  <div class="metric panel static"><p><%= t('New customers') %></p><strong><%= s.new_customers %></strong></div>
+  <div class="metric panel static"><p><%= t('Returning customers') %></p><strong><%= s.returning %></strong></div>
 </div>
 <div class="metrics">
-  <div class="metric panel static"><span class="tile-icon violet"><i data-lucide="shopping-basket"></i></span><p><%= t('Average basket') %></p><strong style="font-size:1.5rem"><%= money(avg) %></strong></div>
-  <div class="metric panel static"><span class="tile-icon sand"><i data-lucide="badge-percent"></i></span><p><%= t('Discounts given') %></p><strong style="font-size:1.5rem"><%= money(s.discounts) %></strong></div>
-  <div class="metric panel static"><span class="tile-icon mint"><i data-lucide="gift"></i></span><p><%= t('Points awarded') %></p><strong><%= s.awarded %></strong></div>
-  <div class="metric panel static"><span class="tile-icon blue"><i data-lucide="check-check"></i></span><p><%= t('Points redeemed') %></p><strong><%= s.redeemed %></strong></div>
+  <div class="metric panel static"><p><%= t('Average basket') %></p><strong style="font-size:1.5rem"><%= money(avg) %></strong></div>
+  <div class="metric panel static"><p><%= t('Discounts given') %></p><strong style="font-size:1.5rem"><%= money(s.discounts) %></strong></div>
+  <div class="metric panel static"><p><%= t('Points awarded') %></p><strong><%= s.awarded %></strong></div>
+  <div class="metric panel static"><p><%= t('Points redeemed') %></p><strong><%= s.redeemed %></strong></div>
 </div>
 
 <div class="grid-2 mb-section">

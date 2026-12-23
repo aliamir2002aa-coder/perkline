@@ -22,10 +22,10 @@
   const roleLabel = { owner: 'Business owner', manager: 'Manager', staff: 'Staff' }[role];
 %>
 <%- include('head') %>
-<body>
+<body class="app-shell">
 <div class="workspace">
   <aside class="sidebar" id="sidebar">
-    <a class="brand" dir="ltr" href="<%= base %>"><span class="brand-icon"><i data-lucide="sparkles"></i></span>Perkline<span class="brand-period">.</span></a>
+    <a class="brand" dir="ltr" href="<%= base %>"><%- include('brand-mark') %>Perkline</a>
     <a class="business-switch" href="/workspaces">
       <span class="business-avatar"><%= business.name.charAt(0).toUpperCase() %></span>
       <span class="business-label"><strong><%= business.name %></strong><small><%= t('Switch business') %></small></span>

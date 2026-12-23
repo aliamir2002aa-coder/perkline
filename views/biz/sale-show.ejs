@@ -5,7 +5,7 @@
     <% if (sale.status === 'open') { %>
       <h2 class="mb-3"><%= t('Scan to claim {points} points', { points: sale.points }) %></h2>
       <img class="sale-qr" src="<%= qrImage %>" alt="QR">
-      <p class="mt-3" id="status"><span class="waiting"><span class="pulse"></span> <%= t('Waiting for the customer to scan…') %></span></p>
+      <p class="mt-3" id="status"><span class="waiting"><span class="live-dot"></span> <%= t('Waiting for the customer to scan…') %></span></p>
       <div class="d-flex gap-2 justify-content-center flex-wrap">
         <button class="button outline small" data-copy="<%= url %>" data-copied="<%= t('Copied!') %>"><i data-lucide="link"></i> <%= t('Copy link') %></button>
         <form method="post" action="<%= base %>/sales/<%= sale.id %>/cancel" class="inline-form"><button class="button danger small"><%= t('Cancel sale') %></button></form>

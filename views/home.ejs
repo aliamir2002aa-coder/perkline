@@ -6,86 +6,86 @@
 %>
 
 <div class="lp-shell">
-  <!-- Quick anchor nav -->
-  <nav class="lp-subnav" aria-label="Page sections">
-    <a href="#how-it-works"><%= t('How it works') %></a>
-    <a href="#features"><%= t('Features') %></a>
-    <a href="#pricing"><%= t('Pricing') %></a>
-    <a href="#faq"><%= t('FAQ') %></a>
-  </nav>
-
-  <!-- 1. Hero with interactive fanned loyalty cards -->
+  <!-- 1. Asymmetric Hero: copy on start, tactile perforated punch card on end -->
   <section class="lp-hero">
-    <div class="lp-hero-copy">
-      <span class="lp-pill"><i data-lucide="sparkles"></i> <%= t('No app download needed') %></span>
-      <h1>
-        <%= t('Loyalty that brings customers back.') %>
-        <span class="lp-accent"><%= t('Again and again.') %></span>
-      </h1>
+    <div>
+      <h1><%= t('Loyalty cards that bring regulars back') %></h1>
       <p class="lp-lead">
-        <%= t('Reward every visit with a digital QR card — points, stamps, cashback and coupons right on their phone.') %>
+        <%= t('Reward every visit with a QR card on your customer\'s phone — points, stamps, cashback, and checkout discounts with no app download.') %>
       </p>
       <div class="actions">
         <a class="button primary lp-cta" href="<%= ctaHref %>" <%- ctaExt ? 'target="_blank" rel="noopener"' : '' %>>
-          <i data-lucide="<%= ctaExt ? 'message-circle' : 'sparkles' %>"></i>
+          <i data-lucide="<%= ctaExt ? 'message-circle' : 'arrow-right' %>"></i>
           <%= ctaExt ? t('Contact us on WhatsApp') : t('Open Perkline') %>
         </a>
-        <% if (ctaExt) { %>
-          <a class="button outline lp-cta" href="<%= user ? '/account' : '/login' %>"><%= t('Open Perkline') %></a>
-        <% } %>
-        <a class="button outline lp-cta" href="/stores"><i data-lucide="compass"></i> <%= t('Explore stores') %></a>
+        <a class="button outline lp-cta" href="<%= ctaExt ? (user ? '/account' : '/login') : '/stores' %>">
+          <%= ctaExt ? t('Open Perkline') : t('Explore stores') %>
+        </a>
       </div>
-      <div class="lp-trust">
-        <span><i data-lucide="wallet"></i> <%= t('Google Wallet') %></span>
-        <span><i data-lucide="smartphone"></i> <%= t('Add to home screen') %></span>
-        <span><i data-lucide="globe"></i> EN · TR · AR</span>
+      <div class="lp-meta-line">
+        <span><%= t('Google Wallet') %></span>
+        <span>·</span>
+        <span><%= t('Add to home screen') %></span>
+        <span>·</span>
+        <span>EN / TR / AR</span>
       </div>
     </div>
 
-    <div class="lp-hero-art">
-      <div class="lp-deck" data-card-deck aria-label="<%= t('Digital loyalty card preview') %>">
-        <button type="button" class="lp-card lp-card-a is-front" aria-label="Öztaş Barber Shop">
-          <div class="lp-card-top">
-            <span class="brand-icon"><i data-lucide="scissors"></i></span>
-            <span class="lp-card-tag"><%= t('Stamp card') %></span>
-          </div>
-          <div class="lp-card-mid">
-            <strong>Öztaş Barber Shop</strong>
-            <div class="lp-stamps" aria-hidden="true">
-              <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span>
-            </div>
-            <small><%= t('{n} of {total} stamps', { n: 4, total: 5 }) %></small>
-          </div>
-          <i class="lp-card-qr" data-lucide="qr-code"></i>
-        </button>
-
-        <button type="button" class="lp-card lp-card-b" aria-label="m gym">
-          <div class="lp-card-top">
-            <span class="brand-icon" style="background:rgba(255,255,255,.18)"><i data-lucide="dumbbell"></i></span>
-            <span class="lp-card-tag"><%= t('Points') %></span>
-          </div>
-          <div class="lp-card-mid">
-            <strong>m gym</strong>
-            <div class="lp-pts">150 <small><%= t('points') %></small></div>
-            <small><%= t('Worth {money}', { money: money(150, landing.planCurrency) }) %></small>
-          </div>
-          <i class="lp-card-qr" data-lucide="qr-code"></i>
-        </button>
-
-        <button type="button" class="lp-card lp-card-c" aria-label="Bloom Coffee">
-          <div class="lp-card-top">
-            <span class="brand-icon" style="background:rgba(255,255,255,.22)"><i data-lucide="coffee"></i></span>
-            <span class="lp-card-tag"><%= t('Cashback') %></span>
-          </div>
-          <div class="lp-card-mid">
-            <strong>Bloom Coffee</strong>
-            <div class="lp-pts">5% <small><%= t('Cashback') %></small></div>
-            <small><%= t('Free item') %> · 1 <%= t('points') %></small>
-          </div>
-          <i class="lp-card-qr" data-lucide="qr-code"></i>
-        </button>
+    <div class="lp-card-stage" data-card-tabs>
+      <div class="lp-mode-tabs" role="tablist" aria-label="<%= t('Digital loyalty card preview') %>">
+        <button type="button" class="is-active" role="tab" aria-selected="true" data-tab="stamps"><%= t('Stamp card') %></button>
+        <button type="button" role="tab" aria-selected="false" data-tab="points"><%= t('Points') %></button>
+        <button type="button" role="tab" aria-selected="false" data-tab="cashback"><%= t('Cashback') %></button>
       </div>
-      <p class="lp-deck-hint muted tiny"><%= t('Tap a card to preview') %></p>
+
+      <div class="ticket-card lp-punch-card">
+        <div class="ticket-head lp-punch-panel" data-panel="stamps">
+          <div class="ticket-head-top">
+            <strong>Öztaş Barber Shop</strong>
+            <span class="badge-soft green"><%= t('Stamp card') %></span>
+          </div>
+          <div class="stamp-row" aria-hidden="true">
+            <span class="stamp-dot is-filled"><i data-lucide="check"></i></span>
+            <span class="stamp-dot is-filled"><i data-lucide="check"></i></span>
+            <span class="stamp-dot is-filled"><i data-lucide="check"></i></span>
+            <span class="stamp-dot is-filled"><i data-lucide="check"></i></span>
+            <span class="stamp-dot"></span>
+          </div>
+          <p class="muted tiny tabular"><%= t('{n} of {total} stamps', { n: 4, total: 5 }) %> · <%= t('Free item') %></p>
+        </div>
+
+        <div class="ticket-head lp-punch-panel" data-panel="points" hidden>
+          <div class="ticket-head-top">
+            <strong>m gym</strong>
+            <span class="badge-soft green"><%= t('Points') %></span>
+          </div>
+          <div class="wallet-balance p-0">
+            <strong>150<small> <%= t('points') %></small></strong>
+            <p class="tabular"><%= t('Worth {money}', { money: money(150, landing.planCurrency) }) %></p>
+          </div>
+        </div>
+
+        <div class="ticket-head lp-punch-panel" data-panel="cashback" hidden>
+          <div class="ticket-head-top">
+            <strong>Bloom Coffee</strong>
+            <span class="badge-soft green"><%= t('Cashback') %></span>
+          </div>
+          <div class="wallet-balance p-0">
+            <strong>5%<small> <%= t('Cashback') %></small></strong>
+            <p class="tabular"><%= t('{spent} of {total} spent', { spent: money(350, landing.planCurrency), total: money(500, landing.planCurrency) }) %></p>
+          </div>
+        </div>
+
+        <div class="ticket-cut"></div>
+
+        <div class="lp-punch-foot">
+          <div>
+            <div class="lp-punch-code"><bdi dir="ltr">PK-8492-TR</bdi></div>
+            <div class="muted tiny"><%= t('Show this QR at the counter') %></div>
+          </div>
+          <div class="lp-punch-qr" aria-hidden="true"><i data-lucide="qr-code"></i></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -114,79 +114,57 @@
     </div>
   </section>
 
-  <!-- 3. 6 Feature Bento Cards -->
+  <!-- 3. Asymmetric Features: live checkout preview + structured capabilities -->
   <section class="lp-section" id="features">
     <div class="lp-section-head">
-      <h2><%= t('Everything you need') %> <span class="lp-accent"><%= t('to grow repeat visits.') %></span></h2>
+      <h2><%= t('Built for the counter') %></h2>
       <p><%= t('Set it up once and keep your focus on your customers.') %></p>
     </div>
-    <div class="lp-bento">
-      <article class="panel lp-bento-card">
-        <div class="lp-mini lp-mini-center">
-          <div class="lp-chip-big">+25 <small><%= t('points') %></small></div>
-        </div>
-        <h3><%= t('QR Points & Instant Claim') %></h3>
-        <p><%= t('Create single-use QR codes per sale or award points by spend, per product, or modules only.') %></p>
-      </article>
-
-      <article class="panel lp-bento-card">
-        <div class="lp-mini">
-          <div class="lp-mini-row"><strong><%= t('Stamp card') %></strong><span class="badge-soft violet">4 / 6</span></div>
-          <div class="lp-mini-bar"><span style="width:67%"></span></div>
-          <div class="lp-mini-row mt-2"><span class="badge-soft sand"><%= t('Cashback') %> 5%</span><span class="badge-soft green"><%= t('Welcome gift') %></span></div>
-        </div>
-        <h3><%= t('Stamp Cards & Cashback') %></h3>
-        <p><%= t('Mix digital stamp cards, cashback percentages, spend rewards, and welcome bonuses.') %></p>
-      </article>
-
-      <article class="panel lp-bento-card">
-        <div class="lp-mini">
-          <div class="lp-mini-row"><span><%= t('Bill amount') %></span><strong><%= money(500, landing.planCurrency) %></strong></div>
-          <div class="lp-mini-row"><span style="color:#317760"><%= t('Discount') %></span><strong style="color:#317760">−<%= money(50, landing.planCurrency) %></strong></div>
-          <div class="lp-mini-divider"></div>
-          <div class="lp-mini-row"><span><%= t('Final amount to pay') %></span><strong style="color:var(--violet-dark)"><%= money(450, landing.planCurrency) %></strong></div>
-        </div>
-        <h3><%= t('Smart Checkout & Camera Scanner') %></h3>
-        <p><%= t('Scan a customer QR right inside the browser, deduct discounts, and reward the remaining bill.') %></p>
-      </article>
-
-      <article class="panel lp-bento-card">
-        <div class="lp-mini lp-mini-center">
-          <div class="coupon w-100 m-0">
-            <i data-lucide="cake"></i>
-            <div><strong><%= t('Birthday coupons') %></strong><small><%= t('{value} off', { value: '20%' }) %></small></div>
-            <span class="code">GIFT20</span>
+    <div class="lp-feature-split">
+      <div class="ticket-card">
+        <div class="lp-checkout-demo">
+          <div class="ticket-head-top">
+            <strong><%= t('Smart Checkout & Camera Scanner') %></strong>
+            <span class="badge-soft"><bdi dir="ltr">QR</bdi></span>
+          </div>
+          <div class="checkout-summary m-0 pt-2 border-0">
+            <div class="checkout-row"><span><%= t('Bill amount') %></span><strong class="tabular"><%= money(500, landing.planCurrency) %></strong></div>
+            <div class="checkout-row"><span class="muted"><%= t('Discount') %> (50 <%= t('points') %>)</span><strong class="tabular" style="color:var(--accent)"><bdi dir="ltr">−<%= money(50, landing.planCurrency) %></bdi></strong></div>
           </div>
         </div>
-        <h3><%= t('Birthday & Holiday Coupons') %></h3>
-        <p><%= t('Send automatic birthday gifts and one-click holiday coupons to every customer.') %></p>
-      </article>
-
-      <article class="panel lp-bento-card">
-        <div class="lp-mini">
-          <div class="lp-notif">
-            <span class="brand-icon" style="width:28px;height:28px;border-radius:8px"><i data-lucide="bell-ring"></i></span>
-            <div><strong><%= t('Expiry reminders') %></strong><small><%= t('Your points expire soon — visit us to redeem!') %></small></div>
-          </div>
+        <div class="ticket-cut"></div>
+        <div class="lp-punch-foot">
+          <span class="muted"><%= t('Final amount to pay') %></span>
+          <strong class="tabular" style="font-size:1.125rem;color:var(--accent)"><%= money(450, landing.planCurrency) %></strong>
         </div>
-        <h3><%= t('Marketing & Expiry Reminders') %></h3>
-        <p><%= t('Bring quiet customers back with targeted emails and automatic expiry reminders.') %></p>
-      </article>
+      </div>
 
-      <article class="panel lp-bento-card">
-        <div class="lp-mini">
-          <div class="lp-mini-bars" aria-hidden="true">
-            <span style="height:40%"></span><span style="height:65%"></span><span style="height:50%"></span><span style="height:85%"></span><span style="height:100%"></span>
-          </div>
-          <div class="lp-mini-row mt-2">
-            <span class="badge-soft violet"><%= t('owner') %></span>
-            <span class="badge-soft blue"><%= t('manager') %></span>
-            <span class="badge-soft green"><%= t('staff') %></span>
-          </div>
+      <div class="lp-feature-list">
+        <div class="lp-feature-item">
+          <h3><%= t('QR Points & Instant Claim') %></h3>
+          <p><%= t('Create single-use QR codes per sale or award points by spend, per product, or modules only.') %></p>
         </div>
-        <h3><%= t('Live Statistics & Team Roles') %></h3>
-        <p><%= t('Track visits, revenue, new vs returning customers, and assign safe staff permissions.') %></p>
-      </article>
+        <div class="lp-feature-item">
+          <h3><%= t('Stamp Cards & Cashback') %></h3>
+          <p><%= t('Mix digital stamp cards, cashback percentages, spend rewards, and welcome bonuses.') %></p>
+        </div>
+        <div class="lp-feature-item">
+          <h3><%= t('Birthday & Holiday Coupons') %></h3>
+          <p><%= t('Send automatic birthday gifts and one-click holiday coupons to every customer.') %></p>
+        </div>
+        <div class="lp-feature-item">
+          <h3><%= t('Marketing & Expiry Reminders') %></h3>
+          <p><%= t('Bring quiet customers back with targeted emails and automatic expiry reminders.') %></p>
+        </div>
+        <div class="lp-feature-item">
+          <h3><%= t('Live Statistics & Team Roles') %></h3>
+          <p><%= t('Track visits, revenue, new vs returning customers, and assign safe staff permissions.') %></p>
+        </div>
+        <div class="lp-feature-item">
+          <h3><%= t('Store listing') %></h3>
+          <p><%= t('Public store profile and directory visibility.') %></p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -211,29 +189,28 @@
               <span class="muted"> / <%= t('year') %></span>
             </div>
             <% if (yearlySavings > 0) { %>
-              <span class="badge-soft violet"><%= t('Save {money}', { money: money(yearlySavings, landing.planCurrency) }) %></span>
+              <span class="badge-soft green"><%= t('Save {money}', { money: money(yearlySavings, landing.planCurrency) }) %></span>
             <% } %>
           </div>
         <% } %>
         <a class="button primary full lp-cta mt-3" href="<%= ctaHref %>" <%- ctaExt ? 'target="_blank" rel="noopener"' : '' %>>
-          <i data-lucide="<%= ctaExt ? 'message-circle' : 'sparkles' %>"></i>
           <%= landing.planTrialDays > 0 ? t('Start your free trial') : t('Contact us on WhatsApp') %>
         </a>
         <p class="muted tiny text-center mt-2 mb-0"><%= t('No credit card needed · Cancel anytime') %></p>
       </div>
 
       <div class="lp-included">
-        <h2><%= t('Everything included.') %></h2>
-        <p class="muted mb-3"><%= t('One simple plan with every loyalty tool ready on day one.') %></p>
+        <h2><%= t('Everything included') %></h2>
+        <p class="muted mt-1 mb-3"><%= t('One simple plan with every loyalty tool ready on day one.') %></p>
         <ul class="lp-checklist">
-          <li><i data-lucide="check-circle-2"></i><span><%= t('Unlimited customers & QR cards') %></span></li>
-          <li><i data-lucide="check-circle-2"></i><span><%= t('Camera QR scanner & smart checkout') %></span></li>
-          <li><i data-lucide="check-circle-2"></i><span><%= t('Stamp cards, cashback & spend rewards') %></span></li>
-          <li><i data-lucide="check-circle-2"></i><span><%= t('Birthday & holiday coupons') %></span></li>
-          <li><i data-lucide="check-circle-2"></i><span><%= t('Marketing & expiry reminders') %></span></li>
-          <li><i data-lucide="check-circle-2"></i><span><%= t('Live statistics & staff roles') %></span></li>
-          <li><i data-lucide="check-circle-2"></i><span><%= t('English, Turkish & Arabic (RTL)') %></span></li>
-          <li><i data-lucide="check-circle-2"></i><span><%= t('1-click full data backup') %></span></li>
+          <li><i data-lucide="check"></i><span><%= t('Unlimited customers & QR cards') %></span></li>
+          <li><i data-lucide="check"></i><span><%= t('Camera QR scanner & smart checkout') %></span></li>
+          <li><i data-lucide="check"></i><span><%= t('Stamp cards, cashback & spend rewards') %></span></li>
+          <li><i data-lucide="check"></i><span><%= t('Birthday & holiday coupons') %></span></li>
+          <li><i data-lucide="check"></i><span><%= t('Marketing & expiry reminders') %></span></li>
+          <li><i data-lucide="check"></i><span><%= t('Live statistics & staff roles') %></span></li>
+          <li><i data-lucide="check"></i><span><%= t('English, Turkish & Arabic (RTL)') %></span></li>
+          <li><i data-lucide="check"></i><span><%= t('1-click full data backup') %></span></li>
         </ul>
       </div>
     </div>
@@ -280,8 +257,8 @@
   <footer class="lp-footer">
     <div class="lp-footer-top">
       <div>
-        <a class="brand" dir="ltr" href="/"><span class="brand-icon"><i data-lucide="sparkles"></i></span>Perkline<span class="brand-period">.</span></a>
-        <p class="muted mt-2 mb-0"><%= t('Loyalty that brings people back.') %></p>
+        <a class="brand" dir="ltr" href="/"><%- include('partials/brand-mark') %>Perkline</a>
+        <p class="muted mt-2 mb-0"><%= t('Loyalty cards that bring regulars back') %></p>
       </div>
       <div class="lp-footer-links">
         <a href="#how-it-works"><%= t('How it works') %></a>

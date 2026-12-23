@@ -15,7 +15,7 @@
     <img src="<%= profileQr %>" alt="<%= t('Show this QR at the counter') %>">
     <div>
       <h2><%= t('Show this QR at the counter') %></h2>
-      <p class="muted mt-1"><%= t('Your card code') %>: <strong style="font-family:ui-monospace,Consolas,monospace;color:var(--violet-dark)"><%= user.public_code %></strong></p>
+      <p class="muted mt-1"><%= t('Your card code') %>: <strong class="mono" style="color:var(--accent-dark)"><bdi dir="ltr"><%= user.public_code %></bdi></strong></p>
       <div class="actions mt-3">
         <% if (googleWalletUrl) { %>
           <a class="button primary" href="<%= googleWalletUrl %>" target="_blank" rel="noopener"><i data-lucide="wallet"></i> <%= t('Add to Google Wallet') %></a>
@@ -32,16 +32,19 @@
 
   <div class="wallet-grid">
     <% cards.forEach(function (c) { const b = c.business; %>
-      <section class="panel wallet-card">
+      <section class="ticket-card wallet-card">
         <div class="wallet-balance">
-          <span class="brand-icon"><i data-lucide="sparkles"></i></span>
-          <h2><%= b.name %></h2>
+          <div class="ticket-head-top">
+            <h2><bdi><%= b.name %></bdi></h2>
+            <%- include('partials/brand-mark') %>
+          </div>
           <strong><%= c.points %><small> <%= t('points') %></small></strong>
-          <p><%= t('Worth {money}', { money: money(c.value, b.currency) }) %><% if (c.nextExpiry) { %> · <%= t('Next expiry {date}', { date: fmtDate(c.nextExpiry) }) %><% } %></p>
+          <p class="tabular"><%= t('Worth {money}', { money: money(c.value, b.currency) }) %><% if (c.nextExpiry) { %> · <%= t('Next expiry {date}', { date: fmtDate(c.nextExpiry) }) %><% } %></p>
         </div>
+        <div class="ticket-cut"></div>
         <div class="wallet-details">
           <% if (!c.canRedeem && Number(b.min_redeem_points) > 0) { %>
-            <p class="muted tiny m-0"><%= t('Use at least {min} points', { min: b.min_redeem_points }) %> · <%= t('1 point = {money}', { money: money(b.point_value, b.currency) }) %></p>
+            <p class="muted tiny m-0 tabular"><%= t('Use at least {min} points', { min: b.min_redeem_points }) %> · <%= t('1 point = {money}', { money: money(b.point_value, b.currency) }) %></p>
           <% } %>
           <% if (c.rewards.length) { %>
             <div class="wallet-rewards">
@@ -50,10 +53,10 @@
                   <h3><%= r.name %></h3>
                   <% if (r.type === 'stamp') { %>
                     <progress value="<%= Number(r.progress) %>" max="<%= cfg.stamps_required %>"></progress>
-                    <p><%= t('{n} of {total} stamps', { n: Number(r.progress), total: cfg.stamps_required }) %> · <%= cfg.reward_title || '' %></p>
+                    <p class="tabular"><%= t('{n} of {total} stamps', { n: Number(r.progress), total: cfg.stamps_required }) %> · <%= cfg.reward_title || '' %></p>
                   <% } else { %>
                     <progress value="<%= Number(r.progress) %>" max="<%= cfg.threshold %>"></progress>
-                    <p><%= t('{spent} of {total} spent', { spent: money(r.progress, b.currency), total: money(cfg.threshold, b.currency) }) %> → <%= money(cfg.reward_amount, b.currency) %></p>
+                    <p class="tabular"><%= t('{spent} of {total} spent', { spent: money(r.progress, b.currency), total: money(cfg.threshold, b.currency) }) %> → <%= money(cfg.reward_amount, b.currency) %></p>
                   <% } %>
                 </section>
               <% }) %>
@@ -63,7 +66,7 @@
             <div>
               <h3 class="mb-2"><%= t('Your coupons') %></h3>
               <% c.coupons.forEach(function (cp) { %>
-                <div class="coupon"><i data-lucide="ticket-percent"></i><div><strong><%= cp.title %></strong><small><%= couponLabel(cp, b.currency) %><% if (cp.valid_until) { %> · <%= t('Valid until {date}', { date: fmtDate(cp.valid_until) }) %><% } %></small></div><span class="code"><%= cp.code %></span></div>
+                <div class="coupon"><i data-lucide="ticket-percent"></i><div><strong><%= cp.title %></strong><small><%= couponLabel(cp, b.currency) %><% if (cp.valid_until) { %> · <%= t('Valid until {date}', { date: fmtDate(cp.valid_until) }) %><% } %></small></div><span class="code"><bdi dir="ltr"><%= cp.code %></bdi></span></div>
               <% }) %>
             </div>
           <% } %>
@@ -84,7 +87,7 @@
           <thead><tr><th><%= t('Business') %></th><th><%= t('Points') %></th><th><%= t('Date') %></th><th><%= t('Expiry') %></th></tr></thead>
           <tbody>
             <% activity.forEach(function (a) { %>
-              <tr><td><%= a.business %></td><td class="points" style="color:<%= a.points < 0 ? '#b42318' : '#317760' %>"><%= a.points > 0 ? '+' : '−' %><%= Math.abs(a.points) %></td><td><%= fmtDate(a.created_at) %></td><td><%= fmtDate(a.expires_at) %></td></tr>
+              <tr><td><bdi><%= a.business %></bdi></td><td class="points" style="color:<%= a.points < 0 ? 'var(--neg)' : 'var(--accent)' %>"><bdi dir="ltr"><%= a.points > 0 ? '+' : '−' %><%= Math.abs(a.points) %></bdi></td><td class="mono tiny"><%= fmtDate(a.created_at) %></td><td class="mono tiny"><%= fmtDate(a.expires_at) %></td></tr>
             <% }) %>
             <% if (!activity.length) { %><tr><td colspan="4" class="muted">—</td></tr><% } %>
           </tbody>
@@ -94,7 +97,7 @@
     <section class="panel panel-pad">
       <div class="panel-heading"><h2><%= t('Your profile') %></h2></div>
       <form method="post" action="/wallet/profile" class="stack">
-        <div><label class="form-label"><%= t('Email') %></label><input class="form-control" value="<%= user.email %>" disabled></div>
+        <div><label class="form-label"><%= t('Email') %></label><input class="form-control" dir="ltr" value="<%= user.email %>" disabled></div>
         <div><label class="form-label"><%= t('Your name') %></label><input class="form-control" name="name" value="<%= user.name || '' %>" maxlength="80"></div>
         <div><label class="form-label"><%= t('Birthday') %></label><input class="form-control" type="date" name="birthday" value="<%= user.birthday ? new Date(user.birthday).toISOString().slice(0,10) : '' %>"></div>
         <button class="button primary"><%= t('Save') %></button>

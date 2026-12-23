@@ -45,7 +45,7 @@
       <span class="badge-soft violet mb-2"><%= sale.business_name %></span>
       <h1><%= t('Claim your points') %></h1>
       <div class="big-points">
-        <strong>+<%= sale.points %></strong>
+        <strong><bdi dir="ltr">+<%= sale.points %></bdi></strong>
         <span><%= t('You earned {points} points at {business}.', { points: sale.points, business: sale.business_name }) %></span>
       </div>
       <p class="lead-text"><%= t('Enter your email to add them to your rewards.') %></p>

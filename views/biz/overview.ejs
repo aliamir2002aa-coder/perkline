@@ -1,5 +1,9 @@
 <%- include('../partials/ws-start') %>
-<% const base = '/b/' + business.slug; const dayNames = lang === 'ar' ? ['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'] : lang === 'tr' ? ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; const maxP = Math.max(1, ...days.map(d => d.points)); %>
+<%
+  const base = '/b/' + business.slug;
+  const dayNames = lang === 'ar' ? ['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'] : lang === 'tr' ? ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const maxP = Math.max(1, ...days.map(d => d.points));
+%>
 <section class="heading">
   <div>
     <h1><%= t('Loyalty overview') %></h1>
@@ -9,10 +13,10 @@
 </section>
 
 <div class="metrics">
-  <a class="metric panel" href="<%= base %>/customers"><span class="tile-icon mint"><i data-lucide="users"></i></span><p><%= t('Customers') %></p><strong><%= m.customers %></strong></a>
-  <a class="metric panel" href="<%= base %>/stats"><span class="tile-icon violet"><i data-lucide="gift"></i></span><p><%= t('Points awarded') %></p><strong><%= m.awarded %></strong></a>
-  <a class="metric panel" href="<%= base %>/redeem"><span class="tile-icon sand"><i data-lucide="badge-percent"></i></span><p><%= t('Points redeemed') %></p><strong><%= m.redeemed %></strong></a>
-  <a class="metric panel" href="<%= base %>/sales"><span class="tile-icon blue"><i data-lucide="qr-code"></i></span><p><%= t('Unclaimed sales') %></p><strong><%= m.unclaimed %></strong></a>
+  <a class="metric panel" href="<%= base %>/customers"><p><%= t('Customers') %></p><strong><%= m.customers %></strong></a>
+  <a class="metric panel" href="<%= base %>/stats"><p><%= t('Points awarded') %></p><strong><%= m.awarded %></strong></a>
+  <a class="metric panel" href="<%= base %>/redeem"><p><%= t('Points redeemed') %></p><strong><%= m.redeemed %></strong></a>
+  <a class="metric panel" href="<%= base %>/sales"><p><%= t('Unclaimed sales') %></p><strong><%= m.unclaimed %></strong></a>
 </div>
 
 <div class="overview-grid">
@@ -22,9 +26,13 @@
       <span class="chart-period"><i data-lucide="calendar-days"></i> <%= t('Last 7 days') %></span>
     </div>
     <div class="chart">
-      <% days.forEach(function (d) { const h = Math.max(3, Math.round(d.points / maxP * 130)); const name = dayNames[new Date(d.day + 'T12:00:00').getDay()]; %>
-        <div class="bar" title="<%= name %> · <%= d.points %> <%= t('points') %>">
-          <svg viewBox="0 0 50 130" preserveAspectRatio="none"><rect x="0" y="0" width="50" height="130" rx="5" class="bar-track"></rect><rect x="0" y="<%= 130 - h %>" width="50" height="<%= h %>" rx="4" class="bar-fill"></rect></svg>
+      <% days.forEach(function (d) {
+        const h = Math.max(4, Math.round(d.points / maxP * 130));
+        const name = dayNames[new Date(d.day + 'T12:00:00').getDay()];
+        const isPeak = d.points > 0 && d.points === maxP;
+      %>
+        <div class="bar <%= isPeak ? 'is-peak' : '' %>" title="<%= name %> · <%= d.points %> <%= t('points') %>">
+          <svg viewBox="0 0 50 130" preserveAspectRatio="none"><rect x="0" y="0" width="50" height="130" rx="4" class="bar-track"></rect><rect x="0" y="<%= 130 - h %>" width="50" height="<%= h %>" rx="4" class="bar-fill"></rect></svg>
           <span><%= name %></span>
         </div>
       <% }) %>
@@ -32,10 +40,10 @@
   </section>
   <section class="panel quick-panel">
     <div class="panel-heading"><h2><%= t('Quick actions') %></h2><p><%= t('Common tasks at the counter') %></p></div>
-    <a class="quick-row" href="<%= base %>/sales/new"><span class="tile-icon mint"><i data-lucide="qr-code"></i></span><span><strong><%= t('New sale') %></strong><small><%= t('Award points with a QR') %></small></span><span class="quick-arrow"><i data-lucide="chevron-right"></i></span></a>
-    <a class="quick-row" href="<%= base %>/redeem"><span class="tile-icon violet"><i data-lucide="badge-percent"></i></span><span><strong><%= t('Redeem rewards') %></strong><small><%= t('Apply a customer discount') %></small></span><span class="quick-arrow"><i data-lucide="chevron-right"></i></span></a>
-    <a class="quick-row" href="<%= base %>/promo-materials"><span class="tile-icon blue"><i data-lucide="qr-code"></i></span><span><strong><%= t('Promo materials') %></strong><small><%= t('Share and print your customer QR codes') %></small></span><span class="quick-arrow"><i data-lucide="chevron-right"></i></span></a>
-    <a class="quick-row" href="<%= base %>/products"><span class="tile-icon sand"><i data-lucide="package"></i></span><span><strong><%= t('Manage products') %></strong><small><%= t('Review your earning catalog') %></small></span><span class="quick-arrow"><i data-lucide="chevron-right"></i></span></a>
+    <a class="quick-row" href="<%= base %>/sales/new"><span class="tile-icon"><i data-lucide="qr-code"></i></span><span><strong><%= t('New sale') %></strong><small><%= t('Award points with a QR') %></small></span><span class="quick-arrow"><i data-lucide="chevron-right"></i></span></a>
+    <a class="quick-row" href="<%= base %>/redeem"><span class="tile-icon"><i data-lucide="badge-percent"></i></span><span><strong><%= t('Redeem rewards') %></strong><small><%= t('Apply a customer discount') %></small></span><span class="quick-arrow"><i data-lucide="chevron-right"></i></span></a>
+    <a class="quick-row" href="<%= base %>/promo-materials"><span class="tile-icon"><i data-lucide="qr-code"></i></span><span><strong><%= t('Promo materials') %></strong><small><%= t('Share and print your customer QR codes') %></small></span><span class="quick-arrow"><i data-lucide="chevron-right"></i></span></a>
+    <a class="quick-row" href="<%= base %>/products"><span class="tile-icon"><i data-lucide="package"></i></span><span><strong><%= t('Manage products') %></strong><small><%= t('Review your earning catalog') %></small></span><span class="quick-arrow"><i data-lucide="chevron-right"></i></span></a>
   </section>
 </div>
 
@@ -46,13 +54,13 @@
   <% } else { %>
     <% activity.forEach(function (a) { %>
       <div class="quick-row">
-        <span class="tile-icon <%= a.kind === 'claim' ? 'mint' : a.kind === 'redeem' ? 'violet' : 'sand' %>"><i data-lucide="<%= a.kind === 'claim' ? 'plus' : a.kind === 'redeem' ? 'badge-percent' : 'ticket-percent' %>"></i></span>
-        <span><strong><%= a.email %></strong><small>
-          <% if (a.kind === 'claim') { %><%= t('claimed {points} points', { points: a.points }) %> · <%= money(a.money) %>
+        <span class="tile-icon"><i data-lucide="<%= a.kind === 'claim' ? 'plus' : a.kind === 'redeem' ? 'badge-percent' : 'ticket-percent' %>"></i></span>
+        <span><strong><bdi><%= a.email %></bdi></strong><small>
+          <% if (a.kind === 'claim') { %><%= t('claimed {points} points', { points: a.points }) %> · <span class="tabular"><%= money(a.money) %></span>
           <% } else if (a.kind === 'redeem') { %><%= t('redeemed {points} points ({money} off)', { points: a.points, money: money(a.money) }) %>
           <% } else { %><%= t('used coupon {title}', { title: a.title }) %><% } %>
         </small></span>
-        <small class="muted"><%= fmtDateTime(a.at) %></small>
+        <small class="muted mono"><%= fmtDateTime(a.at) %></small>
       </div>
     <% }) %>
   <% } %>

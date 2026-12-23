@@ -14,7 +14,7 @@
         <div><label class="form-label"><%= t('Value') %></label><input class="form-control" type="number" step="0.01" name="birthday_coupon_value" value="<%= Number(business.birthday_coupon_value) %>"></div>
         <div><label class="form-label"><%= t('Coupon valid for (days)') %></label><input class="form-control" type="number" name="birthday_coupon_days" value="<%= business.birthday_coupon_days %>"></div>
       </div>
-      <div><label class="form-label"><%= t('Birthday message') %></label><textarea class="form-control" name="birthday_message" placeholder="Happy birthday {name}! 🎉 {business} has a gift for you: {coupon}."><%= business.birthday_message || '' %></textarea>
+      <div><label class="form-label"><%= t('Birthday message') %></label><textarea class="form-control" name="birthday_message" placeholder="Happy birthday {name}. {business} has a gift for you: {coupon}."><%= business.birthday_message || '' %></textarea>
         <p class="form-text">{name} {business} {coupon} {code}</p></div>
       <div><button class="button primary"><%= t('Save') %></button></div>
     </form>

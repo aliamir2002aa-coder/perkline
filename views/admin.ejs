@@ -8,10 +8,10 @@
     </form>
   </div>
   <div class="metrics">
-    <div class="metric panel static"><span class="tile-icon mint"><i data-lucide="store"></i></span><p><%= t('Businesses') %></p><strong><%= totals.businesses %></strong></div>
-    <div class="metric panel static"><span class="tile-icon violet"><i data-lucide="users"></i></span><p><%= t('Users') %></p><strong><%= totals.users %></strong></div>
-    <div class="metric panel static"><span class="tile-icon sand"><i data-lucide="receipt"></i></span><p><%= t('Total sales') %></p><strong><%= totals.sales %></strong></div>
-    <div class="metric panel static"><span class="tile-icon blue"><i data-lucide="gift"></i></span><p><%= t('Points awarded') %></p><strong><%= totals.points %></strong></div>
+    <div class="metric panel static"><p><%= t('Businesses') %></p><strong><%= totals.businesses %></strong></div>
+    <div class="metric panel static"><p><%= t('Users') %></p><strong><%= totals.users %></strong></div>
+    <div class="metric panel static"><p><%= t('Total sales') %></p><strong><%= totals.sales %></strong></div>
+    <div class="metric panel static"><p><%= t('Points awarded') %></p><strong><%= totals.points %></strong></div>
   </div>
 
   <section class="panel panel-pad mb-section">
@@ -69,7 +69,7 @@
           <li><%= t('Click Deploy → New deployment → type: Web app → Execute as: Me → Who has access: Anyone → Deploy.') %></li>
           <li><%= t('Copy the Web App URL (ends with /exec) and paste it below.') %></li>
         </ol>
-        <pre dir="ltr" style="background:#282045;color:#f2edff;padding:12px;border-radius:11px;font-size:.8rem;margin:0;overflow-x:auto"><%= scriptCode %></pre>
+        <pre dir="ltr" style="background:#171717;color:#f4f4f5;padding:12px;border-radius:8px;font-size:.8rem;margin:0;overflow-x:auto"><%= scriptCode %></pre>
         <div><button type="button" class="button outline small" data-copy="<%= scriptCode %>" data-copied="<%= t('Copied!') %>"><i data-lucide="copy"></i> <%= t('Copy script') %></button></div>
       </div>
     </details>

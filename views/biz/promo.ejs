@@ -5,7 +5,7 @@
 </section>
 <div class="grid-2" style="align-items:start">
   <section class="panel print-sheet">
-    <span class="brand"><span class="brand-icon"><i data-lucide="sparkles"></i></span><%= business.name %></span>
+    <span class="brand"><%- include('../partials/brand-mark') %><%= business.name %></span>
     <h2 class="mt-3"><%= t('Scan to join our rewards') %></h2>
     <img src="<%= joinQr %>" alt="QR" class="mt-3">
     <p class="muted mt-2 tiny"><%= joinUrl %></p>

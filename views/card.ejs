@@ -1,14 +1,16 @@
 <%- include('partials/public-start') %>
 <div class="center-wrap">
-  <section class="panel center-card text-center" style="padding:0;overflow:hidden">
-    <div class="wallet-balance" style="text-align:left">
-      <span class="brand-icon"><i data-lucide="sparkles"></i></span>
-      <h2>Perkline<span style="color:#b89fff">.</span></h2>
-      <p><%= user.name || user.email %></p>
+  <section class="ticket-card center-card text-center" style="padding:0">
+    <div class="wallet-balance" style="text-align:start">
+      <div class="ticket-head-top">
+        <span class="brand" dir="ltr"><%- include('partials/brand-mark') %>Perkline</span>
+      </div>
+      <p><bdi><%= user.name || user.email %></bdi></p>
     </div>
+    <div class="ticket-cut"></div>
     <div style="padding:24px">
-      <img src="<%= profileQr %>" alt="QR" style="width:100%;max-width:300px;border-radius:12px">
-      <p class="mt-2" style="font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--violet-dark);letter-spacing:.1em"><%= user.public_code %></p>
+      <img src="<%= profileQr %>" alt="QR" style="width:100%;max-width:280px;border-radius:8px;border:1px solid var(--line);background:#fff;padding:8px">
+      <p class="mt-2 mono" style="font-weight:500;color:var(--accent-dark);letter-spacing:.08em"><bdi dir="ltr"><%= user.public_code %></bdi></p>
       <p class="muted tiny"><%= t('Show this QR at the counter') %></p>
       <div class="stack mt-3">
         <% if (googleWalletUrl) { %><a class="button primary full" href="<%= googleWalletUrl %>" target="_blank" rel="noopener"><i data-lucide="wallet"></i> <%= t('Add to Google Wallet') %></a><% } %>

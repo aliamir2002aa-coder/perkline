@@ -42,12 +42,20 @@ document.addEventListener("DOMContentLoaded", function () {
     el.addEventListener("change", function () { if (el.form) el.form.submit(); });
   });
 
-  document.querySelectorAll("[data-card-deck]").forEach(function (deck) {
-    var cards = deck.querySelectorAll(".lp-card");
-    cards.forEach(function (card) {
-      card.addEventListener("click", function () {
-        cards.forEach(function (c) { c.classList.remove("is-front"); });
-        card.classList.add("is-front");
+  document.querySelectorAll("[data-card-tabs]").forEach(function (stage) {
+    var tabs = stage.querySelectorAll("[data-tab]");
+    var panels = stage.querySelectorAll("[data-panel]");
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        var target = tab.getAttribute("data-tab");
+        tabs.forEach(function (t) {
+          var on = t === tab;
+          t.classList.toggle("is-active", on);
+          t.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        panels.forEach(function (p) {
+          p.hidden = p.getAttribute("data-panel") !== target;
+        });
       });
     });
   });
